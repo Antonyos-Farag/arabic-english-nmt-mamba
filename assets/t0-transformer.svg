@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="470" viewBox="0 0 1120 470" role="img" aria-label="T0 · Transformer baseline">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1120" height="470" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1118" height="468" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">T0 · Transformer baseline</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Machine_translation_gpu_full_run.py · 432 lines · pure PyTorch nn.MultiheadAttention</text>
+<rect x="28" y="88" width="160" height="26" rx="13.0" fill="#EEF2FF" stroke="#EEF2FF" stroke-width="1.5"/>
+<text x="108.0" y="104.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="middle">ENCODER (×3)</text>
+<rect x="28" y="126" width="152" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="104.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Arabic BPE ids</text>
+<line x1="182" y1="155" x2="196" y2="155" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="198" y="126" width="152" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5" filter="url(#sh)"/>
+<text x="274.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Embedding(4000,256)</text>
+<line x1="352" y1="155" x2="366" y2="155" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="368" y="126" width="136" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="436.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">+ Sin/Cos PE</text>
+<line x1="506" y1="155" x2="520" y2="155" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="522" y="126" width="136" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5" filter="url(#sh)"/>
+<text x="590.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Self-Attention</text>
+<line x1="660" y1="155" x2="674" y2="155" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="676" y="126" width="136" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="744.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Add + LayerNorm</text>
+<line x1="814" y1="155" x2="828" y2="155" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="830" y="126" width="136" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="898.0" y="158.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">FFN 1024 · ReLU</text>
+<text x="28" y="208" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="400" fill="#475569" text-anchor="start">key_padding_mask = ~(src != PAD)   ·   src_mask shape (B, 1, 1, L)</text>
+<rect x="28" y="232" width="170" height="26" rx="13.0" fill="#EEF2FF" stroke="#EEF2FF" stroke-width="1.5"/>
+<text x="113.0" y="248.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="middle">DECODER (×3)</text>
+<rect x="28" y="270" width="154" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="105.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">BOS + shifted EN ids</text>
+<line x1="184" y1="299" x2="198" y2="299" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="200" y="270" width="138" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="269.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Embedding + PE</text>
+<line x1="340" y1="299" x2="354" y2="299" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="356" y="270" width="138" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5" filter="url(#sh)"/>
+<text x="425.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Masked Self-Attn</text>
+<line x1="496" y1="299" x2="510" y2="299" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="512" y="270" width="138" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5" filter="url(#sh)"/>
+<text x="581.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Cross-Attn ↔ memory</text>
+<line x1="652" y1="299" x2="666" y2="299" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="668" y="270" width="138" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="737.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">FFN 1024</text>
+<line x1="808" y1="299" x2="822" y2="299" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="824" y="270" width="138" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="893.0" y="302.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Linear(256→4000)</text>
+<path d="M 990 184 L 990 222 L 720 222 L 720 266" fill="none" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="760" y="215" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#4F46E5" text-anchor="start">encoder memory</text>
+<text x="28" y="352" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="400" fill="#475569" text-anchor="start">tgt_mask = torch.triu(ones(L, L, bool), diagonal=1)   →   causal, no future tokens</text>
+<rect x="28" y="376" width="1064" height="62" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="560.0" y="410.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F172A" text-anchor="middle">Training: teacher forcing · CrossEntropy(ignore_index=PAD, label_smoothing=0.1) · AdamW(lr=5e-4, wd=0.01), no warmup
+Decoding: unbatched beam_search() re-runs the full encoder for every beam at every step (simple, but slower)</text>
+<line x1="28" y1="436" x2="1092" y2="436" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="454" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">T0 produces shared_outputs/ (splits, *_ids.jsonl and shared.model) before training itself.</text>
+</svg>

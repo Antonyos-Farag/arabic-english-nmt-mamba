@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="390" viewBox="0 0 1120 390" role="img" aria-label="Padding-safe bidirectional reversal">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1120" height="390" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1118" height="388" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">Padding-safe bidirectional reversal</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">make_rev_idx() in M1 and M2 - why padding must never reach the front of the backward scan</text>
+<text x="40" y="104" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A" text-anchor="start">Batch row (real length n = 4, padded length L = 8):</text>
+<rect x="40" y="122" width="112" height="54" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+<text x="96.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₁</text>
+<text x="96" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 3</text>
+<line x1="96" y1="204" x2="96" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="40" y="240" width="112" height="54" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="96.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₄</text>
+<rect x="168" y="122" width="112" height="54" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+<text x="224.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₂</text>
+<text x="224" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 2</text>
+<line x1="224" y1="204" x2="224" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="168" y="240" width="112" height="54" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="224.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₃</text>
+<rect x="296" y="122" width="112" height="54" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+<text x="352.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₃</text>
+<text x="352" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 1</text>
+<line x1="352" y1="204" x2="352" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="296" y="240" width="112" height="54" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="352.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₂</text>
+<rect x="424" y="122" width="112" height="54" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+<text x="480.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₄</text>
+<text x="480" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 0</text>
+<line x1="480" y1="204" x2="480" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="424" y="240" width="112" height="54" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="480.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">x₁</text>
+<rect x="552" y="122" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="608.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<text x="608" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 4</text>
+<line x1="608" y1="204" x2="608" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="552" y="240" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="608.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<rect x="680" y="122" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="736.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<text x="736" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 5</text>
+<line x1="736" y1="204" x2="736" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="680" y="240" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="736.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<rect x="808" y="122" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="864.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<text x="864" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 6</text>
+<line x1="864" y1="204" x2="864" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="808" y="240" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="864.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<rect x="936" y="122" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="992.0" y="154.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<text x="992" y="196" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">idx = 7</text>
+<line x1="992" y1="204" x2="992" y2="236" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="936" y="240" width="112" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="992.0" y="272.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="middle">PAD</text>
+<text x="40" y="326" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#0D9488" text-anchor="start">reversed real tokens</text>
+<text x="584" y="326" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">padding stays at the end → backward S6/SSD never sees PAD before real tokens</text>
+<rect x="40" y="340" width="1040" height="30" rx="7" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="560.0" y="358.85" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">torch.where(t &lt; n, n - 1 - t, t)   then   reverse_padded(...) is applied again to align both directions</text>
+<line x1="28" y1="356" x2="1092" y2="356" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="374" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">M3 achieves the same effect with an explicit Python loop over batch rows calling torch.flip on [:valid_length].</text>
+</svg>

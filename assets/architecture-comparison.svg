@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Architecture comparison at a glance">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1200" height="560" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1198" height="558" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">Architecture comparison at a glance</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">What each encoder / decoder block is actually made of</text>
+<rect x="28" y="112" width="46" height="34" rx="17.0" fill="#4F46E5" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="51.0" y="134.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">T0</text>
+<text x="86" y="124" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">Transformer</text>
+<text x="86" y="143" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="start">constant LR · d=256 · 3+3 layers</text>
+<text x="360" y="92" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#4F46E5" text-anchor="start">ENCODER</text>
+<rect x="360" y="102" width="148" height="54" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="434.0" y="132.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed + Sin/Cos PE</text>
+<line x1="510" y1="129" x2="522" y2="129" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524" y="102" width="168" height="54" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="608.0" y="132.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Self-Attention (L²)</text>
+<line x1="694" y1="129" x2="706" y2="129" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="708" y="102" width="148" height="54" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="782.0" y="132.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">FFN 256→1024→256</text>
+<text x="360" y="170" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#4F46E5" text-anchor="start">DECODER</text>
+<rect x="430" y="158" width="152" height="36" rx="7" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="506.0" y="179.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed + Sin/Cos PE</text>
+<line x1="584" y1="176" x2="594" y2="176" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="596" y="158" width="152" height="36" rx="7" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="672.0" y="179.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Causal Self-Attn</text>
+<line x1="750" y1="176" x2="760" y2="176" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="762" y="158" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="828.0" y="179.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Cross-Attn</text>
+<line x1="896" y1="176" x2="906" y2="176" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="908" y="158" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+<text x="974.0" y="179.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">FFN</text>
+<line x1="28" y1="196" x2="1172" y2="196" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="28" y="224" width="46" height="34" rx="17.0" fill="#0D9488" stroke="#0D9488" stroke-width="1.5"/>
+<text x="51.0" y="246.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">M1</text>
+<text x="86" y="236" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">BiMamba1 (S6)</text>
+<text x="86" y="255" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="start">warmup 400 + cosine · d=512 · 3+3</text>
+<text x="360" y="204" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#0D9488" text-anchor="start">ENCODER</text>
+<rect x="360" y="214" width="148" height="54" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="434.0" y="244.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed (no PE)</text>
+<line x1="510" y1="241" x2="522" y2="241" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524" y="214" width="168" height="54" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="608.0" y="244.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Fwd S6 + Bwd S6</text>
+<line x1="694" y1="241" x2="706" y2="241" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="708" y="214" width="148" height="54" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="782.0" y="244.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Concat → Linear 2d→d</text>
+<text x="360" y="282" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#0D9488" text-anchor="start">DECODER</text>
+<rect x="430" y="270" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+<text x="496.0" y="291.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed (no PE)</text>
+<line x1="564" y1="288" x2="574" y2="288" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="576" y="270" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+<text x="642.0" y="291.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Causal S6</text>
+<line x1="710" y1="288" x2="720" y2="288" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="722" y="270" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+<text x="788.0" y="291.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Cross-Attn</text>
+<line x1="28" y1="308" x2="1172" y2="308" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="28" y="336" width="46" height="34" rx="17.0" fill="#D97706" stroke="#D97706" stroke-width="1.5"/>
+<text x="51.0" y="358.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">M2</text>
+<text x="86" y="348" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">BiMamba2 (SSD)</text>
+<text x="86" y="367" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="start">warmup 400 + cosine · d=512 · 3+3</text>
+<text x="360" y="316" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#D97706" text-anchor="start">ENCODER</text>
+<rect x="360" y="326" width="148" height="54" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="434.0" y="356.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed (no PE)</text>
+<line x1="510" y1="353" x2="522" y2="353" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524" y="326" width="168" height="54" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="608.0" y="356.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Fwd SSD + Bwd SSD</text>
+<line x1="694" y1="353" x2="706" y2="353" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="708" y="326" width="148" height="54" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="782.0" y="356.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Concat → Linear 2d→d</text>
+<text x="360" y="394" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#D97706" text-anchor="start">DECODER</text>
+<rect x="430" y="382" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+<text x="496.0" y="403.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed (no PE)</text>
+<line x1="564" y1="400" x2="574" y2="400" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="576" y="382" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+<text x="642.0" y="403.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Causal SSD</text>
+<line x1="710" y1="400" x2="720" y2="400" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="722" y="382" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+<text x="788.0" y="403.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Cross-Attn</text>
+<line x1="28" y1="420" x2="1172" y2="420" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="28" y="448" width="46" height="34" rx="17.0" fill="#7C3AED" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="51.0" y="470.25" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">M3</text>
+<text x="86" y="460" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">BiMamba3</text>
+<text x="86" y="479" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="start">warmup 20 + cosine · d=128 · 3+3</text>
+<text x="360" y="428" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="start">ENCODER</text>
+<rect x="360" y="438" width="148" height="54" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="434.0" y="468.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed + Sin/Cos PE</text>
+<line x1="510" y1="465" x2="522" y2="465" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524" y="438" width="168" height="54" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="608.0" y="468.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Fwd Mamba3 + Bwd Mamba3</text>
+<line x1="694" y1="465" x2="706" y2="465" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="708" y="438" width="148" height="54" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="782.0" y="468.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">FFN (4d, GELU)</text>
+<text x="360" y="506" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="start">DECODER</text>
+<rect x="430" y="494" width="152" height="36" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="506.0" y="515.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Embed + Sin/Cos PE</text>
+<line x1="584" y1="512" x2="594" y2="512" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="596" y="494" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="662.0" y="515.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Mamba3</text>
+<line x1="730" y1="512" x2="740" y2="512" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="742" y="494" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="808.0" y="515.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">Cross-Attn</text>
+<line x1="876" y1="512" x2="886" y2="512" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="888" y="494" width="132" height="36" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="954.0" y="515.5" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F172A" text-anchor="middle">FFN (4d, GELU)</text>
+<line x1="28" y1="532" x2="1172" y2="532" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4"/>
+<line x1="28" y1="526" x2="1172" y2="526" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="544" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">All four decode with beam = 4 and length normalisation α = 0.6; only M1/M2 cache SSM states during beam search.</text>
+</svg>

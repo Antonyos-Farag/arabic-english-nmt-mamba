@@ -1,0 +1,16 @@
+# Core (needed by all four training scripts)
+torch
+numpy
+sentencepiece
+sacrebleu
+
+# M1 only: pure-PyTorch Mamba1 (S6) implementation
+mambapy
+
+# M3 only: the downloaded mamba3.py also requires einops
+einops
+tqdm
+matplotlib
+
+# GUI backend is pure standard library; no Flask/FastAPI needed.
+# To serve the GUI:  python3 gui/server.py
