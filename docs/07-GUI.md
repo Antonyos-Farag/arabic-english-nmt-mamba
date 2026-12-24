@@ -1,95 +1,97 @@
-# ٠٨ · الواجهة الرسومية (GUI): اكتب كلمة فتترجم لك
+# 08 · Interactive GUI: Type a Word, Get a Translation
 
-[← المقارنة](06-COMPARISON.md) · [التالي: دليل التشغيل](08-RUNNING.md) · [الرئيسية](../README.md)
+[← Comparison](06-COMPARISON.md) · [Next: Running Guide](08-RUNNING.md) · [Home](../README.md)
 
-## تشغيل سريع
+## Quick Start
 
 ```bash
 python3 gui/server.py
-# ثم افتح: http://localhost:8000
+# then open: http://localhost:8000
 ```
 
-السيرفر مكتوب بـ **Python القياسي فقط** (من غير Flask / FastAPI / Node)،
-وبيشتغل على `0.0.0.0` عشان يظهر كـ Live Preview في بيئة العمل.
-تقدر تغيّر المنفذ بـ `PORT=8080 python3 gui/server.py`.
+The server uses **Python standard library only** (no Flask / FastAPI / Node) and binds to
+`0.0.0.0` so it works with the live preview environment.
+Change the port with `PORT=8080 python3 gui/server.py`.
 
-> **حتى من غير ما تشغّل السيرفر:** تقدر تفتح `gui/index.html` مباشرة في المتصفح،
-> وهتشتغل الواجهة بالكامل في **وضع المعاينة (Demo)** المُعلّم بوضوح.
+> **Even without the server:** you can open `gui/index.html` directly in a browser;
+> the full UI works in the clearly labelled offline **Preview (Demo)** mode.
 
 ---
 
-## إيه اللي الواجهة بتعمله؟ (خطوة بخطوة)
+## What the GUI Does (Step by Step)
 
-| # | الجزء | الوصف |
+| # | Component | Description |
 |---|---|---|
-| ١ | **بطاقات الموديلات** | ٤ بطاقات ملوّنة (`T0` نيلي، `M1` أخضر تركوازي، `M2` برتقالي، `M3` بنفسجي). كل بطاقة بتوضّح المعمارية وحالة الـ Checkpoint. |
-| ٢ | **صندوق الإدخال العربي** | RTL، فيه أمثلة جاهزة تضغط عليها، عدّاد أحرف، زر مسح، ومفتاح **«ترجمة فورية»** (مفعّل افتراضياً). |
-| ٣ | **مهلة الترجمة (Debounce)** | شريط من ١٥٠ إلى ١٢٠٠ مللي ثانية (افتراضي ٤٠٠ms): بيستنّى لحظة بعد آخر حرف عشان ما يبعتش طلب لكل حرف، ويُلغي الطلبات القديمة لو كتبت بسرعة. |
-| ٤ | **صندوق الإخراج الإنجليزي** | LTR، بيطلع الترجمة + شارة الحالة (`ترجمة حقيقية` أو `وضع تجريبي`) + الزمن بالـ ms + عدد الـ tokens + اسم الجهاز + زر نسخ. |
-| ٥ | **⚖️ قارن الأربعة** | بيترجم نفس الجملة بالـ ٤ موديلات في نفس اللحظة ويعرض ٤ بطاقات جنب بعض. |
-| ٦ | **بطاقة «عن الموديل»** | ملخص معماري للموديل المختار + رابط مباشر لتقريره المفصّل وللكود الأصلي. |
+| 1 | **Model cards** | Four color-coded cards (`T0` indigo, `M1` teal, `M2` amber, `M3` violet). Each shows its architecture and checkpoint status. |
+| 2 | **Arabic input box** | RTL, with clickable example chips, character counter, clear button, and a **Live translation** switch (on by default). |
+| 3 | **Debounce slider** | 150–1200 ms (default 400 ms): waits briefly after the last keystroke instead of sending a request per character, and discards stale responses. |
+| 4 | **English output box** | LTR, shows the translation + status badge (`Real inference` or `Demo preview`) + latency in ms + token count + device + copy button. |
+| 5 | **⚖️ Compare all 4** | Translates the same sentence with all four models simultaneously into four side-by-side cards. |
+| 6 | **"About this model" card** | Architecture summary for the selected model + direct links to its line-by-line report and original script. |
 
-**اختصار:** `Enter` يترجم فوراً، `Shift + Enter` ينزل سطر جديد.
+**Shortcut:** `Enter` translates immediately, `Shift + Enter` inserts a newline.
 
 ---
 
-## الفرق بين «وضع المعاينة» و«الترجمة الحقيقية»
+## Preview (Demo) Mode vs Real Inference Mode
 
-دي نقطة أمانة علمية مهمة:
+This distinction is essential for scientific honesty:
 
-### 🟠 وضع المعاينة (Demo)
-بيشتغل **تلقائياً** لما مفيش checkpoint محمّل.
-الترجمة هنا بتاعة **قاموس عبارات تجريبي صغير** جوه `gui/app.js` لتجربة التصميم والتفاعل فقط،
-والواجهة مكتوب عليها صراحة: «مش إخراج موديل مدرب».
-الكلمات اللي مش موجودة في القاموس بتظهر بين `[ ... ]` عشان ما تتخيلش إنها ترجمة حقيقية.
+### 🟠 Preview (Demo) Mode
+Activates automatically when no checkpoint is loaded.
+Translations come from a **small built-in phrasebook** in `gui/app.js` meant only for testing the
+UI, and the interface says so explicitly: **not the output of a trained model**.
+Words missing from the phrasebook appear inside `[ ... ]` so they cannot be mistaken for real output.
 
-### 🟢 الترجمة الحقيقية (Live)
-لما تتوفر الشروط دي، الواجهة بتحمّل **نفس تعريفات الموديل من `codes/*.py`** وتترجم فعلياً:
+### 🟢 Real Inference (Live) Mode
+When the following are available, the GUI loads **the exact model definitions from `codes/*.py`**
+and translates for real:
 
-1. تثبيت `requirements.txt` (وت additionally `mambapy` لـ M1، `einops` لـ M3).
-2. تشغيل `codes/Machine_translation_gpu_full_run.py` أولاً عشان يخلّق `shared_outputs/shared.model`.
-3. حطّ ملفات الأوزان في مجلد `checkpoints/` (أو حدّد `GUI_CHECKPOINT_DIR`):
+1. Install `requirements.txt` (plus `mambapy` for M1, `einops` for M3).
+2. Run `codes/Machine_translation_gpu_full_run.py` first to create `shared_outputs/shared.model`.
+3. Place the weights in `checkpoints/` (or set `GUI_CHECKPOINT_DIR`):
 
-| الموديل | اسم الملف المتوقّع |
+| Model | Expected checkpoint filename |
 |---|---|
-| T0 | `checkpoints/t0_seed1.pt` (وزن خام `state_dict`) + اختياري `t0_config.json` |
-| M1 | `checkpoints/m1_seed1.pt` (يحتوي `cfg` و`vocab` و`state`) |
-| M2 | `checkpoints/m2_seed1.pt` (نفس الشكل) |
-| M3 | `checkpoints/best_mamba3_nmt.pt` + نسخة محلية من `mamba3.py` في `mamba3_cpu/` أو `codes/` |
+| T0 | `checkpoints/t0_seed1.pt` (raw `state_dict`) + optional `t0_config.json` |
+| M1 | `checkpoints/m1_seed1.pt` (contains `cfg`, `vocab`, `state`) |
+| M2 | `checkpoints/m2_seed1.pt` (same format) |
+| M3 | `checkpoints/best_mamba3_nmt.pt` + a local `mamba3.py` in `mamba3_cpu/` or `codes/` |
 
-4. اعمل `python3 gui/server.py` — هتلاقي شارة 🟢 لكل موديل حمّل بنجاح.
+4. Start `python3 gui/server.py` — models with valid weights show a 🟢 "weights loaded" badge.
 
 ---
 
-## إزاي `gui/inference.py` بيشغّل الأكواد الأربعة من غير ما يعيد التدريب؟
+## How `gui/inference.py` Runs All Four Scripts Without Retraining
 
-الأكواد الأربعة **مكتوبة كـ notebook exports**: مجرد `import` ليها هيبدأ التدريب من أول سطر!
-عشان كده `inference.py` بيستخدم طريقة آمنة:
+The four training scripts are **notebook exports**: importing any of them would start training
+from line 1. Instead, `inference.py` uses a safe approach:
 
 ```python
 tree = ast.parse(source_path.read_text(...))
-# بيحتفظ بس بـ import / FunctionDef / ClassDef من قائمة أسماء محدّدة
+# keep ONLY allow-listed import / FunctionDef / ClassDef nodes
 exec(compile(ast.Module(body=keep, ...)), ns)
-# ثم يحقن المتغيرات وقت التشغيل: PAD, BOS, EOS, V, DEVICE, CFG, Mamba3
+# then inject runtime globals: PAD, BOS, EOS, V, DEVICE, CFG, Mamba3
 ```
 
-يعني:
-- **ما بينفّذش** أي سطر تدريب أو تنزيل أو `pip install` من الكود الأصلي.
-- **الـ architecture المستخدمة في الاستنتاج هي بالظبط اللي في `codes/*.py`** (مفيش نسخة مكرّرة ممكن تختلف مع الوقت).
-- **M3 تحديداً ما بينزّلش `mamba3.py` من الإنترنت وقت التشغيل** لأسباب أمنية وتكرار النتائج؛ لازم تحط النسخة محلياً.
-- كل موديل بيتحمّل **عند الطلب فقط (lazy)** ويُخزّن في الذاكرة بعد أول ترجمة.
+This means:
+- **No training, download, or `pip install` lines from the scripts are executed.**
+- **The architecture used at inference is identical to `codes/*.py`** (no duplicated copy that
+  could drift out of sync).
+- **M3 never downloads `mamba3.py` at runtime** for security and reproducibility; a local copy is required.
+- Each model is loaded **lazily on first use** and cached afterwards.
 
 ---
 
-## واجهات الـ API (لو حابب تربطها بحاجة تانية)
+## API Endpoints (for integration)
 
-| Endpoint | الطريقة | الوصف |
+| Endpoint | Method | Description |
 |---|---|---|
-| `/api/status` | `GET` | حالة السيرفر + حالة كل موديل (`live` / `demo`) + سبب عدم التوفر |
-| `/api/translate` | `POST` | JSON: `{"model":"M1","text":"مرحبا","beam":4,"max_len":64}` |
+| `/api/status` | `GET` | Server status + each model's mode (`live` / `demo`) + reason if unavailable |
+| `/api/translate` | `POST` | JSON: `{"model":"M1","text":"Hello","beam":4,"max_len":64}` |
 | `/api/health` | `GET` | `{"ok": true}` |
 
-مثال:
+Example:
 ```bash
 curl -X POST http://localhost:8000/api/translate \
      -H 'Content-Type: application/json' \
@@ -98,15 +100,15 @@ curl -X POST http://localhost:8000/api/translate \
 
 ---
 
-## ملفات الواجهة
+## GUI Files
 
 ```text
 gui/
-├── index.html     ← الهيكل (RTL عربي + LTR للإنجليزية)
-├── styles.css     ← نظام الألوان والبطاقات والمتجاوبة
-├── app.js         ← التفاعل + Debounce + القاموس التجريبي
-├── server.py      ← سيرفر Python القياسي
-└── inference.py   ← جسر التشغيل الحقيقي (اختياري)
+├── index.html     ← structure (RTL Arabic UI + LTR English output)
+├── styles.css     ← color system, cards, responsive layout
+├── app.js         ← interactions, debounce, demo phrasebook
+├── server.py      ← zero-dependency Python HTTP server
+└── inference.py   ← optional real-inference bridge
 ```
 
-**[← المقارنة](06-COMPARISON.md)** · **[التالي: دليل التشغيل](08-RUNNING.md)**
+**[← Comparison](06-COMPARISON.md)** · **[Next: Running Guide](08-RUNNING.md)**

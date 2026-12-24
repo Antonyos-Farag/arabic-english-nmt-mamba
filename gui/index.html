@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>مترجم عربي → إنجليزي | T0 · M1 · M2 · M3</title>
-  <meta name="description" content="واجهة تفاعلية لتجربة أربع معماريات لترجمة العربية إلى الإنجليزية: Transformer و Mamba 1 و Mamba 2 و Mamba 3" />
+  <title>Arabic → English NMT | T0 · M1 · M2 · M3</title>
+  <meta name="description" content="Interactive interface for four Arabic-to-English neural machine translation architectures: Transformer, Mamba 1, Mamba 2 and Mamba 3" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,17 +13,17 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">ع<span>→</span>EN</div>
+      <div class="brand-mark" aria-hidden="true">AR<span>→</span>EN</div>
       <div>
-        <h1>مترجم عربي <span class="arrow">→</span> إنجليزي</h1>
-        <p class="tagline">٤ معماريات · نفس الداتا · ترجمة فورية أثناء الكتابة</p>
+        <h1>Arabic <span class="arrow">→</span> English Translator</h1>
+        <p class="tagline">4 architectures · same dataset · live translation as you type</p>
       </div>
     </div>
-    <nav class="topnav" aria-label="روابط التوثيق">
-      <a href="../README.md">🏠 الرئيسية</a>
-      <a href="../docs/00-GUIDE.md">🧭 دليل القراءة</a>
-      <a href="../docs/06-COMPARISON.md">📊 المقارنة</a>
-      <a href="../docs/07-GUI.md">📖 شرح الواجهة</a>
+    <nav class="topnav" aria-label="Documentation links">
+      <a href="../README.md">🏠 Home</a>
+      <a href="../docs/00-GUIDE.md">🧭 Reading Guide</a>
+      <a href="../docs/06-COMPARISON.md">📊 Comparison</a>
+      <a href="../docs/07-GUI.md">📖 GUI Docs</a>
     </nav>
   </header>
 
@@ -31,7 +31,7 @@
     <!-- Status strip -->
     <section class="status-strip" id="statusStrip">
       <span class="status-dot" id="backendDot"></span>
-      <span id="backendText">جاري فحص السيرفر…</span>
+      <span id="backendText">Checking server…</span>
       <span class="sep">•</span>
       <span id="ckptDirText"></span>
     </section>
@@ -39,46 +39,46 @@
     <!-- Model picker -->
     <section class="section" aria-labelledby="modelHeading">
       <div class="section-head">
-        <h2 id="modelHeading"><span class="num">١</span> اختار الموديل</h2>
-        <p>كل موديل له لون ومعمارية مختلفة — اضغط عليه وابدأ اكتب</p>
+        <h2 id="modelHeading"><span class="num">1</span> Choose a Model</h2>
+        <p>Each model has its own color and architecture — pick one and start typing</p>
       </div>
-      <div class="model-grid" id="modelGrid" role="radiogroup" aria-label="اختيار الموديل"></div>
+      <div class="model-grid" id="modelGrid" role="radiogroup" aria-label="Model selection"></div>
     </section>
 
     <!-- Translator workspace -->
     <section class="section workspace" aria-labelledby="translateHeading">
       <div class="section-head">
-        <h2 id="translateHeading"><span class="num">٢</span> اكتب وترجم فوراً</h2>
-        <p>الترجمة بتتحدّث تلقائياً أثناء الكتابة (Live) — أو اضغط Enter / «ترجم الآن»</p>
+        <h2 id="translateHeading"><span class="num">2</span> Type &amp; Translate Live</h2>
+        <p>Translation updates automatically as you type (Live) — or press Enter / "Translate Now"</p>
       </div>
 
       <div class="io-grid">
         <!-- Arabic input -->
         <div class="panel input-panel">
           <div class="panel-head">
-            <span class="lang-pill ar">🇪🇬 العربية</span>
+            <span class="lang-pill ar">🇪🇬 Arabic</span>
             <div class="panel-actions">
-              <button type="button" class="icon-btn" id="clearBtn" title="مسح النص">🗑️ مسح</button>
+              <button type="button" class="icon-btn" id="clearBtn" title="Clear text">🗑️ Clear</button>
             </div>
           </div>
           <textarea id="arInput" dir="rtl" lang="ar" rows="5"
                     placeholder="اكتب جملة عربية… مثلاً: مرحبا كيف حالك؟"
                     autocomplete="off" spellcheck="false"></textarea>
-          <div class="examples" id="examples" aria-label="أمثلة جاهزة"></div>
+          <div class="examples" id="examples" aria-label="Example sentences"></div>
           <div class="panel-foot">
             <label class="toggle">
               <input type="checkbox" id="liveToggle" checked />
               <span class="switch"></span>
-              <span>ترجمة فورية</span>
+              <span>Live translation</span>
             </label>
             <label class="debounce">
-              <span>مهلة</span>
+              <span>Delay</span>
               <input type="range" id="debounceRange" min="150" max="1200" step="50" value="400" />
-              <span id="debounceVal">٤٠٠ms</span>
+              <span id="debounceVal">400ms</span>
             </label>
-            <span class="counter" id="charCount">٠ حرف</span>
+            <span class="counter" id="charCount">0 chars</span>
           </div>
-          <button type="button" class="primary-btn" id="translateBtn">✨ ترجم الآن <kbd>Enter</kbd></button>
+          <button type="button" class="primary-btn" id="translateBtn">✨ Translate Now <kbd>Enter</kbd></button>
         </div>
 
         <!-- English output -->
@@ -86,27 +86,28 @@
           <div class="panel-head">
             <span class="lang-pill en">🇬🇧 English</span>
             <div class="panel-actions">
-              <span class="mode-badge demo" id="modeBadge">وضع تجريبي</span>
-              <button type="button" class="icon-btn" id="copyBtn" title="نسخ الترجمة">📋 نسخ</button>
+              <span class="mode-badge demo" id="modeBadge">Demo preview</span>
+              <button type="button" class="icon-btn" id="copyBtn" title="Copy translation">📋 Copy</button>
             </div>
           </div>
           <div class="output-body" dir="ltr" lang="en" id="outputText">
             <span class="placeholder">Your translation will appear here as you type…</span>
           </div>
           <div class="metrics" id="metrics">
-            <span>الزمن: —</span><span>الـ tokens: —</span><span>Beam: 4</span>
+            <span>Latency: —</span><span>Tokens: —</span><span>Beam: 4</span>
           </div>
           <div class="notice" id="demoNotice">
-            <strong>وضع المعاينة (Demo):</strong> مفيش Checkpoint محمّل لسه، فالترجمة دي من قاموس تجريبي صغير لتجربة الواجهة فقط — مش إخراج موديل مدرب.
-            <a href="../docs/08-RUNNING.md">إزاي تحمّل الأوزان الحقيقية؟</a>
+            <strong>Demo preview:</strong> no checkpoint is loaded yet, so this translation comes from a
+            small built-in phrasebook for testing the UI only — it is <em>not</em> the output of a trained model.
+            <a href="../docs/08-RUNNING.md">How do I load real weights?</a>
           </div>
         </div>
       </div>
 
       <!-- Compare all 4 -->
       <div class="compare-bar">
-        <button type="button" class="secondary-btn" id="compareBtn">⚖️ قارن الأربعة جنب بعض</button>
-        <span class="hint" id="compareHint">بيترجم نفس الجملة بأربع موديلات في نفس الوقت</span>
+        <button type="button" class="secondary-btn" id="compareBtn">⚖️ Compare all 4 side by side</button>
+        <span class="hint" id="compareHint">Translates the same sentence with all four models at once</span>
       </div>
       <div class="compare-grid hidden" id="compareGrid"></div>
     </section>
@@ -114,8 +115,8 @@
     <!-- Selected model info -->
     <section class="section info-section" aria-labelledby="infoHeading">
       <div class="section-head">
-        <h2 id="infoHeading"><span class="num">٣</span> عن الموديل المختار</h2>
-        <p>ملخص سريع + رابط التقرير المفصّل سطر بسطر</p>
+        <h2 id="infoHeading"><span class="num">3</span> About the Selected Model</h2>
+        <p>Quick architecture summary + link to its line-by-line report</p>
       </div>
       <div class="info-card" id="infoCard"></div>
     </section>
@@ -124,9 +125,9 @@
   <footer class="footer">
     <span>Arabic → English NMT · T0 / M1 / M2 / M3</span>
     <span>
-      <a href="../docs/00-GUIDE.md">دليل القراءة</a> ·
-      <a href="../docs/06-COMPARISON.md">جدول المقارنة</a> ·
-      <a href="../docs/07-GUI.md">تشغيل الواجهة</a>
+      <a href="../docs/00-GUIDE.md">Reading Guide</a> ·
+      <a href="../docs/06-COMPARISON.md">Comparison Table</a> ·
+      <a href="../docs/07-GUI.md">Running the GUI</a>
     </span>
   </footer>
 

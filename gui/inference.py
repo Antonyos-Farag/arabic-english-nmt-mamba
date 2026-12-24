@@ -280,8 +280,9 @@ class Registry:
                 continue
             ck = find_checkpoint(mid, self.ckpt_dir)
             if ck is None:
+                names = ", ".join(SPECS[mid]["ckpt_names"])
                 out[mid] = {"mode": "demo", "checkpoint": None, "device": None,
-                            "reason": f"ضع {', '.join(SPECS[mid]['ckpt_names'])} في {self.ckpt_dir}"}
+                            "reason": f"Place {names} in {self.ckpt_dir}"}
                 continue
             try:
                 self._loaded[mid] = ModelRunner(mid, self.ckpt_dir, self.shared_dir)
@@ -301,6 +302,6 @@ class Registry:
         st = self.status()["models"].get(model_id, {})
         if st.get("mode") != "live":
             return {"mode": "demo", "model": model_id, "translation": None,
-                    "reason": st.get("reason", "Checkpoint غير متاح")}
+                    "reason": st.get("reason", "Checkpoint unavailable")}
         runner = self._loaded[model_id]
         return runner.translate(text, beam, max_len)

@@ -10,57 +10,57 @@ const MODELS = {
   T0: {
     name: "Transformer",
     color: "#4F46E5", bg: "#EEF2FF",
-    desc: "الأساس الكلاسيكي: Self-Attention + Cross-Attention + FFN",
+    desc: "The classic baseline: Self-Attention + Cross-Attention + FFN",
     tags: ["d=256", "3+3 layers", "Attention O(L²)"],
     report: "../docs/02-T0-TRANSFORMER.md",
     arch: {
-      "الإنكودر": "Self-Attention + FFN (ReLU)",
-      "الديكوّدر": "Causal Self-Attn + Cross-Attn + FFN",
-      "الترتيب": "PositionalEncoding (sin/cos)",
-      "الاستنتاج": "Beam 4 · بدون cache",
-      "التدريب": "AdamW 5e-4 ثابت · dropout 0.1",
+      "Encoder": "Self-Attention + FFN (ReLU)",
+      "Decoder": "Causal Self-Attn + Cross-Attn + FFN",
+      "Order": "PositionalEncoding (sin/cos)",
+      "Inference": "Beam 4 · no cache",
+      "Training": "AdamW 5e-4 constant · dropout 0.1",
     },
   },
   M1: {
     name: "BiMamba1 (S6)",
     color: "#0D9488", bg: "#CCFBF1",
-    desc: "Selective SSM في الاتجاهين + ديكوّدر هجين بـ Cross-Attention",
+    desc: "Bidirectional Selective SSM + hybrid decoder with cross-attention",
     tags: ["d=512", "d_state=16", "step() O(1)"],
     report: "../docs/03-M1-BIMAMBA1.md",
     arch: {
-      "الإنكودر": "Forward S6 + Backward S6 (عكس آمن للـ PAD)",
-      "الديكوّدر": "Causal S6 + Cross-Attention",
-      "الترتيب": "الـ recurrence نفسها تحمل الترتيب",
-      "الاستنتاج": "Beam 4 مجمّع + إعادة ترتيب الحالات",
-      "التدريب": "Warmup 400 + Cosine · dropout 0.3",
+      "Encoder": "Forward S6 + Backward S6 (padding-safe reversal)",
+      "Decoder": "Causal S6 + Cross-Attention",
+      "Order": "Recurrence carries order",
+      "Inference": "Batched Beam 4 + state reordering",
+      "Training": "Warmup 400 + Cosine · dropout 0.3",
     },
   },
   M2: {
     name: "BiMamba2 (SSD)",
     color: "#D97706", bg: "#FEF3C7",
-    desc: "نفس تصميم M1 لكن ببلوك State-Space Duality أسرع في التدريب",
+    desc: "Same design as M1 with a faster State-Space Duality block",
     tags: ["d=512", "d_state=64", "chunk=16"],
     report: "../docs/04-M2-BIMAMBA2.md",
     arch: {
-      "الإنكودر": "Forward SSD + Backward SSD",
-      "الديكوّدر": "Causal SSD + Cross-Attention",
-      "الترتيب": "الـ recurrence نفسها تحمل الترتيب",
-      "الاستنتاج": "Beam 4 مجمّع + step() بذاكرة مخزّنة",
-      "التدريب": "SSD بـ einsums · 16 SSM head",
+      "Encoder": "Forward SSD + Backward SSD",
+      "Decoder": "Causal SSD + Cross-Attention",
+      "Order": "Recurrence carries order",
+      "Inference": "Batched Beam 4 + cached step()",
+      "Training": "SSD via einsums · 16 SSM heads",
     },
   },
   M3: {
     name: "BiMamba3",
     color: "#7C3AED", bg: "#EDE9FE",
-    desc: "Mamba3 خارجي + PositionalEncoding + GELU FFN في كل بلوك",
-    tags: ["d=128", "PE + FFN", "seed واحد"],
+    desc: "External Mamba3 + PositionalEncoding + GELU FFN in every block",
+    tags: ["d=128", "PE + FFN", "1 seed"],
     report: "../docs/05-M3-BIMAMBA3.md",
     arch: {
-      "الإنكودر": "Fwd + Bwd Mamba3 + FFN (GELU)",
-      "الديكوّدر": "Mamba3 + Cross-Attn + FFN (GELU)",
-      "الترتيب": "PositionalEncoding (زي T0)",
-      "الاستنتاج": "Beam 4 بسيط بدون cache",
-      "التدريب": "Warmup 20 + Cosine · batch=16",
+      "Encoder": "Fwd + Bwd Mamba3 + FFN (GELU)",
+      "Decoder": "Mamba3 + Cross-Attn + FFN (GELU)",
+      "Order": "PositionalEncoding (like T0)",
+      "Inference": "Simple Beam 4 · no cache",
+      "Training": "Warmup 20 + Cosine · batch=16",
     },
   },
 };
@@ -103,6 +103,7 @@ const PHRASES = [
   ["جيد جدا", "Very good"],
   ["ممتاز", "Excellent"],
   ["جميل", "Beautiful"],
+  ["جميلة", "Beautiful (f.)"],
   ["كبير", "Big"],
   ["صغير", "Small"],
   ["جديد", "New"],
@@ -127,7 +128,6 @@ const PHRASES = [
   ["اللغة العربية جميلة", "The Arabic language is beautiful"],
   ["اللغة العربية", "The Arabic language"],
   ["اللغة الانجليزية", "The English language"],
-  ["جميلة", "Beautiful (f.)"],
   ["اللغة", "The language"],
   ["العربية", "Arabic"],
   ["الانجليزية", "English"],
@@ -172,7 +172,6 @@ const PHRASES = [
   ["متى", "When"],
   ["و", "and"],
   ["في", "in"],
-  ["من", "from"],
   ["إلى", "to"],
   ["على", "on"],
   ["مع", "with"],
@@ -185,13 +184,6 @@ const PHRASES = [
   ["جدا", "Very"],
 ];
 
-const WORDS = new Map();
-for (const [ar, en] of PHRASES) {
-  // longest phrase first for substring matching
-  if (!WORDS.has(ar) || ar.length > (WORDS.get(ar)._len || 0)) {
-    WORDS.set(ar, { en, _len: ar.length });
-  }
-}
 const SORTED_PHRASES = [...PHRASES].sort((a, b) => b[0].length - a[0].length);
 
 function normalizeDemo(s) {
@@ -211,7 +203,7 @@ function demoTranslate(text) {
   for (const [ar, en] of SORTED_PHRASES) {
     if (clean === normalizeDemo(ar)) return en;
   }
-  // 2) greedy phrase substitution
+  // 2) greedy phrase substitution; unknown words stay bracketed
   let rest = clean;
   const parts = [];
   let matchedAny = false;
@@ -259,7 +251,7 @@ function renderModelCards() {
   const grid = $("modelGrid");
   grid.innerHTML = "";
   for (const [id, m] of Object.entries(MODELS)) {
-    const st = state.status?.models?.[id] || { mode: "demo", reason: "الوضع التجريبي" };
+    const st = state.status?.models?.[id] || { mode: "demo", reason: "Demo mode" };
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "model-card" + (id === state.selected ? " selected" : "");
@@ -267,7 +259,7 @@ function renderModelCards() {
     btn.setAttribute("aria-checked", String(id === state.selected));
     btn.style.setProperty("--card-accent", m.color);
     btn.style.setProperty("--card-bg", m.bg);
-    btn.title = st.reason || `موديل ${id}`;
+    btn.title = st.reason || `${id} model`;
     btn.innerHTML = `
       <div class="mc-top">
         <div class="mc-code">${id}</div>
@@ -280,7 +272,7 @@ function renderModelCards() {
       <div class="mc-tags">${m.tags.map(t => `<span class="mc-tag">${t}</span>`).join("")}</div>
       <div class="mc-status ${st.mode === "live" ? "live" : "demo"}">
         <span class="dot"></span>
-        ${st.mode === "live" ? `وزن محمّل: ${st.checkpoint}` : "معاينة (بدون checkpoint)"}
+        ${st.mode === "live" ? `Weights loaded: ${st.checkpoint}` : "Demo (no checkpoint)"}
       </div>`;
     btn.addEventListener("click", () => selectModel(id));
     grid.appendChild(btn);
@@ -294,11 +286,11 @@ function renderInfo() {
     <div>
       <h3><span style="color:${m.color}">${state.selected}</span> · ${m.name}</h3>
       <p>${m.desc}</p>
-      <p>الحالة الحالية: <strong>${st.mode === "live" ? "ترجمة حقيقية من الـ checkpoint" : "معاينة واجهة (Demo)"}</strong></p>
+      <p>Current status: <strong>${st.mode === "live" ? "Real inference from loaded checkpoint" : "UI preview (Demo mode)"}</strong></p>
       ${st.reason ? `<p style="font-size:11.5px">${st.reason}</p>` : ""}
       <div class="info-links">
-        <a href="${m.report}">📄 التقرير المفصّل سطر بسطر</a>
-        <a href="../codes/${codeFile(state.selected)}">💻 الكود الأصلي</a>
+        <a href="${m.report}">📄 Full line-by-line report</a>
+        <a href="../codes/${codeFile(state.selected)}">💻 Original script</a>
       </div>
     </div>
     <div class="info-arch">
@@ -331,14 +323,13 @@ function updateStatusUI() {
   if (state.online) {
     dot.className = "status-dot online";
     const liveCount = Object.values(state.status.models || {}).filter(s => s.mode === "live").length;
-    text.textContent = `السيرفر متصل · ${liveCount} من ٤ موديلات جاهزة للترجمة الحقيقية`;
+    text.textContent = `Server connected · ${liveCount} of 4 models ready for real inference`;
   } else {
     dot.className = "status-dot offline";
-    text.textContent = "وضع بدون سيرفر (ملف HTML مباشر) · المعاينة فقط";
+    text.textContent = "No server (HTML opened directly) · demo preview only";
   }
-  let dir = "";
-  if (state.status?.checkpoint_dir) dir = `مجلد الأوزان: ${state.status.checkpoint_dir}`;
-  $("ckptDirText").textContent = dir;
+  $("ckptDirText").textContent = state.status?.checkpoint_dir
+    ? `Checkpoints: ${state.status.checkpoint_dir}` : "";
   renderModelCards();
   renderInfo();
 }
@@ -361,10 +352,7 @@ async function requestLive(modelId, text) {
   const r = await fetch("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: modelId, text,
-      beam: 4, max_len: 64,
-    }),
+    body: JSON.stringify({ model: modelId, text, beam: 4, max_len: 64 }),
   });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
@@ -373,37 +361,36 @@ async function requestLive(modelId, text) {
 function setModeBadge(mode) {
   const b = $("modeBadge");
   b.className = "mode-badge " + mode;
-  b.textContent = mode === "live" ? "ترجمة حقيقية" : "وضع تجريبي";
+  b.textContent = mode === "live" ? "Real inference" : "Demo preview";
   const n = $("demoNotice");
   n.className = "notice" + (mode === "live" ? " live" : "");
   n.innerHTML = mode === "live"
-    ? `<strong>ترجمة حقيقية:</strong> تم تشغيل وزن الموديل <strong>${state.selected}</strong> من الـ checkpoint المحمّل.`
-    : `<strong>وضع المعاينة (Demo):</strong> مفيش Checkpoint محمّل لسه، فالترجمة دي من قاموس تجريبي صغير لتجربة الواجهة فقط — مش إخراج موديل مدرب. <a href="../docs/08-RUNNING.md">إزاي تحمّل الأوزان الحقيقية؟</a>`;
+    ? `<strong>Real inference:</strong> running loaded checkpoint for <strong>${state.selected}</strong>.`
+    : `<strong>Demo preview:</strong> no checkpoint is loaded yet, so this translation comes from a
+       small built-in phrasebook for testing the UI only — it is <em>not</em> the output of a trained model.
+       <a href="../docs/08-RUNNING.md">How do I load real weights?</a>`;
 }
 
 async function runTranslation() {
   const text = $("arInput").value.trim();
-  $("charCount").textContent = `${$("arInput").value.length} حرف`;
+  $("charCount").textContent = `${$("arInput").value.length} chars`;
   const out = $("outputText");
   const metrics = $("metrics");
   if (!text) {
     out.innerHTML = '<span class="placeholder">Your translation will appear here as you type…</span>';
-    metrics.innerHTML = "<span>الزمن: —</span><span>الـ tokens: —</span><span>Beam: 4</span>";
+    metrics.innerHTML = "<span>Latency: —</span><span>Tokens: —</span><span>Beam: 4</span>";
     setModeBadge("demo");
     return;
   }
   const id = ++state.reqId;
   const modelId = state.selected;
-  out.innerHTML = '<span class="loading">جاري الترجمة…</span>';
+  out.innerHTML = '<span class="loading">Translating…</span>';
 
   const t0 = performance.now();
   let result;
   if (state.online) {
-    try {
-      result = await requestLive(modelId, text);
-    } catch (err) {
-      result = { mode: "demo", translation: null };
-    }
+    try { result = await requestLive(modelId, text); }
+    catch { result = { mode: "demo", translation: null }; }
   } else {
     result = { mode: "demo", translation: null };
   }
@@ -413,15 +400,15 @@ async function runTranslation() {
   if (result.mode === "live" && result.translation) {
     out.textContent = result.translation;
     setModeBadge("live");
-    metrics.innerHTML = `<span>الزمن: ${result.latency_ms ?? elapsed} ms</span>
-      <span>الـ tokens: ${result.src_tokens ?? "—"}</span>
+    metrics.innerHTML = `<span>Latency: ${result.latency_ms ?? elapsed} ms</span>
+      <span>Tokens: ${result.src_tokens ?? "—"}</span>
       <span>Beam: ${result.beam ?? 4}</span>
-      <span>الجهاز: ${result.device ?? "—"}</span>`;
+      <span>Device: ${result.device ?? "—"}</span>`;
   } else {
     out.textContent = demoTranslate(text);
     setModeBadge("demo");
-    metrics.innerHTML = `<span>الزمن: ${elapsed} ms (محلي)</span>
-      <span>قاموس تجريبي</span><span>Beam: 4</span>`;
+    metrics.innerHTML = `<span>Latency: ${elapsed} ms (local)</span>
+      <span>Demo phrasebook</span><span>Beam: 4</span>`;
   }
 }
 
@@ -436,7 +423,7 @@ async function runCompare() {
   const grid = $("compareGrid");
   grid.classList.remove("hidden");
   if (!text) {
-    grid.innerHTML = '<p style="color:var(--muted);font-size:13px">اكتب جملة عربية الأول عشان نقارن الأربعة.</p>';
+    grid.innerHTML = '<p style="color:var(--muted);font-size:13px">Type an Arabic sentence first to compare all four models.</p>';
     return;
   }
   grid.innerHTML = Object.keys(MODELS).map(id =>
@@ -453,11 +440,11 @@ async function runCompare() {
       try { result = await requestLive(id, text); } catch { /* demo fallback */ }
     }
     const ms = result.latency_ms ?? (performance.now() - t0).toFixed(0);
-    card.querySelector(".cmp-mode").textContent = result.mode === "live" ? "حقيقي" : "تجريبي";
+    card.querySelector(".cmp-mode").textContent = result.mode === "live" ? "real" : "demo";
     card.querySelector(".cmp-out").textContent = result.mode === "live"
       ? result.translation : demoTranslate(text);
     card.querySelector(".cmp-foot").textContent =
-      result.mode === "live" ? `${result.checkpoint} · ${ms} ms` : "قاموس تجريبي (بدون checkpoint)";
+      result.mode === "live" ? `${result.checkpoint} · ${ms} ms` : "demo phrasebook (no checkpoint)";
   }));
 }
 
@@ -489,9 +476,9 @@ function init() {
   $("copyBtn").addEventListener("click", async () => {
     const text = $("outputText").textContent;
     if (!text || $("outputText").querySelector(".placeholder")) return;
-    try { await navigator.clipboard.writeText(text); $("copyBtn").textContent = "✅ تم النسخ"; }
-    catch { $("copyBtn").textContent = "❌ فشل النسخ"; }
-    setTimeout(() => { $("copyBtn").textContent = "📋 نسخ"; }, 1400);
+    try { await navigator.clipboard.writeText(text); $("copyBtn").textContent = "✅ Copied"; }
+    catch { $("copyBtn").textContent = "❌ Copy failed"; }
+    setTimeout(() => { $("copyBtn").textContent = "📋 Copy"; }, 1400);
   });
   $("debounceRange").addEventListener("input", () => {
     $("debounceVal").textContent = `${$("debounceRange").value}ms`;
