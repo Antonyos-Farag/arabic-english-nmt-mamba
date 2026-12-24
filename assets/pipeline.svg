@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="430" viewBox="0 0 1180 430" role="img" aria-label="Shared data pipeline">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1180" height="430" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1178" height="428" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">Shared data pipeline</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">One deterministic preprocessing pass feeds all four models - so every comparison is fair</text>
+<rect x="28" y="84" width="150" height="26" rx="13.0" fill="#DBEAFE" stroke="#DBEAFE" stroke-width="1.5"/>
+<text x="103.0" y="100.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563EB" text-anchor="middle">STEP 0 · DATA</text>
+<rect x="28" y="122" width="170" height="74" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="113.0" y="155.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="middle">ara_.txt</text>
+<text x="113.0" y="173.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">tab-separated AR ⇄ EN</text>
+<line x1="202" y1="159" x2="232" y2="159" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="236" y="122" width="185" height="74" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="328.5" y="155.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Clean + detect direction</text>
+<text x="328.5" y="173.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">NFKC · strip diacritics · dedup</text>
+<line x1="425" y1="159" x2="455" y2="159" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="459" y="122" width="185" height="74" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="551.5" y="155.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Fixed split · seed 42</text>
+<text x="551.5" y="173.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">80% train / 10% dev / 10% test</text>
+<line x1="648" y1="159" x2="678" y2="159" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="682" y="122" width="205" height="74" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="784.5" y="155.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">SentencePiece BPE</text>
+<text x="784.5" y="173.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">vocab 4000 · shared.model</text>
+<line x1="891" y1="159" x2="921" y2="159" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="925" y="122" width="225" height="74" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1037.5" y="155.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">shared_outputs/</text>
+<text x="1037.5" y="173.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">*.tsv + *_ids.jsonl + tokenizer</text>
+<rect x="28" y="236" width="180" height="26" rx="13.0" fill="#EEF2FF" stroke="#EEF2FF" stroke-width="1.5"/>
+<text x="118.0" y="252.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="middle">STEP 1 · FOUR MODELS</text>
+<rect x="28" y="274" width="268" height="72" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5" filter="url(#sh)"/>
+<text x="162.0" y="306.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">T0 · Transformer</text>
+<text x="162.0" y="324.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">Self-attention + cross-attn</text>
+<line x1="162" y1="122" x2="162" y2="268" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="162" y1="350" x2="162" y2="378" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="312" y="274" width="268" height="72" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" filter="url(#sh)"/>
+<text x="446.0" y="306.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="13" font-weight="700" fill="#0D9488" text-anchor="middle">M1 · BiMamba1</text>
+<text x="446.0" y="324.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">S6 selective SSM + cross-attn</text>
+<line x1="446" y1="122" x2="446" y2="268" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="446" y1="350" x2="446" y2="378" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="596" y="274" width="268" height="72" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="730.0" y="306.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="13" font-weight="700" fill="#D97706" text-anchor="middle">M2 · BiMamba2</text>
+<text x="730.0" y="324.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">SSD chunked + cross-attn</text>
+<line x1="730" y1="122" x2="730" y2="268" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="730" y1="350" x2="730" y2="378" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="880" y="274" width="268" height="72" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1014.0" y="306.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="13" font-weight="700" fill="#7C3AED" text-anchor="middle">M3 · BiMamba3</text>
+<text x="1014.0" y="324.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">Mamba3 + PE + FFN + cross-attn</text>
+<line x1="1014" y1="122" x2="1014" y2="268" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1014" y1="350" x2="1014" y2="378" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="28" y="382" width="1122" height="34" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+<text x="589.0" y="403.2" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#16A34A" text-anchor="middle">Beam search (beam = 4, max_len = 64, length exponent α = 0.6)  →  sacreBLEU + chrF + TER + length R² + perplexity + token accuracy</text>
+<line x1="28" y1="396" x2="1152" y2="396" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="414" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">The four training scripts never re-split or re-tokenise: they only read shared_outputs/ produced by T0.</text>
+</svg>

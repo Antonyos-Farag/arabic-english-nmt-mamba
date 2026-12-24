@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="500" viewBox="0 0 1160 500" role="img" aria-label="M2 · Bidirectional Mamba2 (SSD) + Hybrid decoder">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1160" height="500" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1158" height="498" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">M2 · Bidirectional Mamba2 (SSD) + Hybrid decoder</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">M2_BiMamba2_NMT_with_eval.py · 814 lines · pure-PyTorch State-Space Duality</text>
+<rect x="28" y="86" width="225" height="26" rx="13.0" fill="#FEF3C7" stroke="#FEF3C7" stroke-width="1.5"/>
+<text x="140.5" y="102.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#D97706" text-anchor="middle">MAMBA2 BLOCK INTERNALS</text>
+<rect x="28" y="124" width="170" height="62" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="113.0" y="151.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">in_proj (parallel)</text>
+<text x="113.0" y="169.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">[z | x | B | C | Δ]</text>
+<line x1="202" y1="155" x2="226" y2="155" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="230" y="124" width="195" height="62" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="327.5" y="151.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Causal depthwise conv</text>
+<text x="327.5" y="169.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">d_conv=4 on [x|B|C] + SiLU</text>
+<line x1="429" y1="155" x2="453" y2="155" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="457" y="124" width="230" height="62" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="572.0" y="151.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">SSD chunked (chunk=16)</text>
+<text x="572.0" y="169.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">intra-chunk matmul + state pass</text>
+<line x1="691" y1="155" x2="715" y2="155" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="719" y="124" width="190" height="62" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="814.0" y="151.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">+ D·x · Gated RMSNorm</text>
+<text x="814.0" y="169.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">RMSNorm(y ⊙ SiLU(z))</text>
+<line x1="913" y1="155" x2="937" y2="155" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="941" y="124" width="190" height="62" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1036.0" y="159.2" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">out_proj → d_model</text>
+<rect x="28" y="216" width="260" height="26" rx="13.0" fill="#FEF3C7" stroke="#FEF3C7" stroke-width="1.5"/>
+<text x="158.0" y="232.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#D97706" text-anchor="middle">BIDIRECTIONAL ENCODER / HYBRID DECODER</text>
+<rect x="28" y="254" width="260" height="64" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="158.0" y="282.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">BiMamba2EncoderLayer (×3)</text>
+<text x="158.0" y="300.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">Fwd SSD + padding-safe Bwd SSD</text>
+<line x1="292" y1="286" x2="326" y2="286" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="330" y="254" width="250" height="64" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="455.0" y="282.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">HybridDecoderLayer (×3)</text>
+<text x="455.0" y="300.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">Causal SSD + Cross-Attention</text>
+<line x1="584" y1="286" x2="618" y2="286" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="622" y="254" width="230" height="64" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="737.0" y="282.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Tied output projection</text>
+<text x="737.0" y="300.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">dec_norm(x) @ emb.weight.T</text>
+<rect x="876" y="254" width="255" height="64" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1003.5" y="282.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Batched beam search</text>
+<text x="1003.5" y="300.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">step() + state re-ordering</text>
+<rect x="28" y="344" width="1103" height="124" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="579.5" y="409.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F172A" text-anchor="middle">What changed from M1 → M2:
+• A is ONE scalar per SSM head (not a [d_inner × d_state] matrix); 16 heads of headdim 64 share B, C (1 group)
+• d_state grows 16 → 64; Δ, B, C come from one parallel projection; gated RMSNorm replaces the SiLU gate
+• Training uses 4 einsums over chunks (Y_diag + Y_off) instead of a sequential scan; step() still uses the plain recurrence</text>
+<line x1="28" y1="466" x2="1132" y2="466" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="484" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">The step test proves chunked SSD (training) and recurrent step() (decoding) compute the same function (&lt; 1e-3).</text>
+</svg>

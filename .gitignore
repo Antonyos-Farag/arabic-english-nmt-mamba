@@ -1,0 +1,24 @@
+# Running artifacts / outputs of the four training scripts
+shared_outputs/
+t0_outputs/
+m1_outputs/
+m2_outputs/
+m3_cpu/
+m3_cpu_outputs/
+checkpoints/
+*.pt
+*.model
+*.vocab
+ara_.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

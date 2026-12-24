@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="460" viewBox="0 0 1180 460" role="img" aria-label="Selective SSM (S6) vs State-Space Duality (SSD)">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1180" height="460" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1178" height="458" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">Selective SSM (S6) vs State-Space Duality (SSD)</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">The mathematical evolution that separates Mamba1 from Mamba2 and Mamba3</text>
+<rect x="28" y="88" width="350" height="324" rx="12" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="203.0" y="254.2" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle"></text>
+<rect x="48" y="104" width="230" height="26" rx="13.0" fill="#0D9488" stroke="#0D9488" stroke-width="1.5"/>
+<text x="163.0" y="120.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">MAMBA1 · SELECTIVE S6</text>
+<text x="48" y="164" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">State:  h ∈ R^(d_inner × d_state)</text>
+<text x="48" y="181" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">A ∈ R^(d_inner × d_state)   (learned diagonal)</text>
+<text x="48" y="198" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Δ_t, B_t, C_t = f(x_t)   ← selectivity</text>
+<text x="48" y="240" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#0D9488" text-anchor="start">h_t = exp(Δ_t·A) ⊙ h_(t-1)</text>
+<text x="48" y="260" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#0D9488" text-anchor="start">        + (Δ_t·B_t) · x_t</text>
+<text x="48" y="280" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#0D9488" text-anchor="start">y_t = C_t · h_t + D · x_t</text>
+<text x="48" y="330" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="start">Compute: hardware-aware parallel scan</text>
+<text x="48" y="347" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="start">Decode: O(1) per token via step()</text>
+<line x1="386" y1="250" x2="424" y2="250" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="430" y="88" width="350" height="324" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="605.0" y="254.2" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle"></text>
+<rect x="450" y="104" width="240" height="26" rx="13.0" fill="#D97706" stroke="#D97706" stroke-width="1.5"/>
+<text x="570.0" y="120.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">MAMBA2 · CHUNKED SSD</text>
+<text x="450" y="164" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Heads: H = d_inner / headdim = 16</text>
+<text x="450" y="181" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">A_h ∈ R   ← ONE scalar per head</text>
+<text x="450" y="198" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">B_t, C_t shared across all heads</text>
+<text x="450" y="215" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Δ_t, B_t, C_t from one in_proj</text>
+<text x="450" y="250" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#D97706" text-anchor="start">h_t = exp(Δ_t·A_h)·h_(t-1)</text>
+<text x="450" y="270" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#D97706" text-anchor="start">        + (Δ_t·x_t) ⊗ B_t</text>
+<text x="450" y="290" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#D97706" text-anchor="start">y_t = h_t · C_t + D_h · x_t</text>
+<text x="450" y="330" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="start">Train: 4 einsums / chunk (dual form)</text>
+<text x="450" y="347" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="start">Decode: plain O(1) recurrence</text>
+<line x1="788" y1="250" x2="826" y2="250" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="832" y="88" width="320" height="324" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="992.0" y="254.2" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle"></text>
+<rect x="852" y="104" width="250" height="26" rx="13.0" fill="#7C3AED" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="977.0" y="120.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">MAMBA3 · EXTERNAL BLOCK</text>
+<text x="852" y="164" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Imported from Mamba-3 repo</text>
+<text x="852" y="181" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">d_model=128 · d_state=16</text>
+<text x="852" y="198" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">headdim=32 · ngroups=1 · is_mimo=False</text>
+<text x="852" y="215" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Wrapped in PE + FFN encoder/decoder</text>
+<text x="852" y="256" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="start">✓ PositionalEncoding added</text>
+<text x="852" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="start">✓ GELU FFN (4×d_model) added</text>
+<text x="852" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="start">✗ No recurrent step() cache</text>
+<text x="852" y="322" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="start">✗ Per-row Python flip loop</text>
+<text x="852" y="350" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="start">Full-sequence forward per beam</text>
+<line x1="28" y1="426" x2="1152" y2="426" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="444" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">All three remain selective state-space models; M2&#x27;s SSD reformulation is what unlocks tensor-core friendly training.</text>
+</svg>

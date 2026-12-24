@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="400" viewBox="0 0 1140 400" role="img" aria-label="Batched beam search with cached SSM states (M1 / M2)">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/></filter></defs>
+<rect width="1140" height="400" rx="16" fill="#F8FAFC"/>
+<rect x="1" y="1" width="1138" height="398" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="40" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700" fill="#0F172A" text-anchor="start">Batched beam search with cached SSM states (M1 / M2)</text>
+<text x="28" y="62" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">beam = 4 · max_len = 64 · length normalisation α = 0.6</text>
+<rect x="28" y="92" width="210" height="62" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="133.0" y="119.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Encode source once</text>
+<text x="133.0" y="137.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">mem (B,L,d)</text>
+<line x1="242" y1="123" x2="276" y2="123" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="280" y="92" width="220" height="62" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#sh)"/>
+<text x="390.0" y="119.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">repeat_interleave(beam)</text>
+<text x="390.0" y="137.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">B·4 beams in parallel</text>
+<line x1="504" y1="123" x2="538" y2="123" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="542" y="92" width="240" height="62" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" filter="url(#sh)"/>
+<text x="662.0" y="119.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">model.step(tok, states)</text>
+<text x="662.0" y="137.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">O(1) SSM + cross-attn</text>
+<line x1="786" y1="123" x2="820" y2="123" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="824" y="92" width="286" height="62" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5" filter="url(#sh)"/>
+<text x="967.0" y="119.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">topk(beam) over B × (4·V)</text>
+<text x="967.0" y="137.0" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569" text-anchor="middle">select best next tokens</text>
+<path d="M 967 158 L 967 208 L 662 208 L 662 158" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arr)"/>
+<text x="700" y="202" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="600" fill="#0D9488" text-anchor="start">re-order states / seqs / lens by flat index</text>
+<rect x="28" y="232" width="1082" height="128" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+<text x="569.0" y="299.85" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F172A" text-anchor="middle">Every step:
+1. finished beams emit only PAD (logp[finished] = -1e9; logp[finished, PAD] = 0)
+2. cand = scores + logp → topk(4) gives new scores and flat = base + idx // V
+3. reorder seqs, finished, lengths and every cached (conv_state, ssm_state) with flat
+4. stop when all beams finished; pick argmax score / (length ** 0.6)</text>
+<line x1="28" y1="366" x2="1112" y2="366" stroke="#CBD5E1" stroke-width="1"/>
+<text x="28" y="384" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="10" font-weight="400" fill="#94A3B8" text-anchor="start">T0 and M3 use a simpler unbatched beam loop that re-runs the whole forward pass for each candidate.</text>
+</svg>
