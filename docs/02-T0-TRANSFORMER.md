@@ -1,39 +1,39 @@
-# ٠٣ · T0 — Transformer Baseline بالتفصيل الممل
+# 03 · T0 — Transformer Baseline in Detail
 
-[← نظرة عامة](01-OVERVIEW.md) · [التالي: M1](03-M1-BIMAMBA1.md) · [كل التقارير](../README.md)
+[← Overview](01-OVERVIEW.md) · [Next: M1](03-M1-BIMAMBA1.md) · [All Reports](../README.md)
 
-## 🪪 بطاقة الملف
+## 🪪 File Card
 
 | | |
 |---|---|
-| **الملف** | [`codes/Machine_translation_gpu_full_run.py`](../codes/Machine_translation_gpu_full_run.py) |
-| **الأصل** | محوّل من `Machine_translation_gpu_full_run.ipynb` (١٣ خلية) |
-| **عدد الأسطر** | ٤٣٢ سطر |
-| **الدور** | (١) يخلّق `shared_outputs/` لكل الفريق، (٢) يدرّب الـ Transformer الأساسي، (٣) يقيّمه بـ sacreBLEU |
-| **المعمارية** | Encoder–Decoder Transformer: ٣ طبقات إنكودر + ٣ طبقات ديكوّدر، `d_model=256` |
-| **المخرجات** | `shared_outputs/*` + `t0_outputs/t0_seed{1,2}.pt` + `t0_results.json` |
+| **Script** | [`codes/Machine_translation_gpu_full_run.py`](../codes/Machine_translation_gpu_full_run.py) |
+| **Origin** | Converted from `Machine_translation_gpu_full_run.ipynb` (13 cells) |
+| **Lines** | 432 |
+| **Roles** | (1) creates `shared_outputs/` for the whole project, (2) trains the Transformer baseline, (3) evaluates with sacreBLEU |
+| **Architecture** | Encoder–Decoder Transformer: 3 encoder + 3 decoder layers, `d_model=256` |
+| **Outputs** | `shared_outputs/*` + `t0_outputs/t0_seed{1,2}.pt` + `t0_results.json` |
 
-![معمارية T0](../assets/t0-transformer.svg)
+![T0 architecture](../assets/t0-transformer.svg)
 
 ---
 
-## 🗺️ خريطة الكود (Cell / سطر بسطر)
+## 🗺️ Code Map (Cell / Line by Line)
 
-| الخلية | الأسطر | الوظيفة |
+| Cell | Lines | Responsibility |
 |---|---|---|
-| Cell 1 | `4-6` | العنوان: T0 Transformer Baseline for Arabic-to-English NMT |
-| Cell 3 | `11-78` | استيراد الحزم، اختيار GPU/CPU، `SMOKE`، `CFG`، مجلدات المخرجات |
-| Cell 5 | `83-173` | تنظيف الداتا، كشف اتجاه العمودين، تقسيم ٨٠/١٠/١٠، تدريب SentencePiece BPE، كتابة `*_ids.jsonl` |
-| Cell 7 | `178-288` | `TranslationDataset` + `collate` + `PositionalEncoding` + طبقات Transformer + كلاس `Transformer` |
-| Cell 9 | `293-353` | `set_seed` + `train_seed`: Teacher forcing، AdamW، حفظ أفضل checkpoint حسب dev loss |
-| Cell 11 | `358-420` | `beam_search` + `evaluate_seed` + حساب BLEU لكل seed وحفظ `t0_results.json` |
-| Cell 13 | `425-432` | دالة `translate(arabic_text)` للاستنتاج + جملة تجريبية |
+| Cell 1 | `4-6` | Title: T0 Transformer Baseline for Arabic-to-English NMT |
+| Cell 3 | `11-78` | Imports, GPU/CPU selection, `SMOKE`, `CFG`, output folders |
+| Cell 5 | `83-173` | Cleaning, column-direction detection, 80/10/10 split, SentencePiece BPE training, `*_ids.jsonl` |
+| Cell 7 | `178-288` | `TranslationDataset` + `collate` + `PositionalEncoding` + layer classes + `Transformer` |
+| Cell 9 | `293-353` | `set_seed` + `train_seed`: teacher forcing, AdamW, best-checkpoint saving |
+| Cell 11 | `358-420` | `beam_search` + `evaluate_seed` + per-seed BLEU and `t0_results.json` |
+| Cell 13 | `425-432` | `translate(arabic_text)` inference helper + sample sentence |
 
 ---
 
-## ١ · الإعداد والتكوين (الأسطر `12-78`)
+## 1 · Setup and Configuration (Lines `12-78`)
 
-### اختيار الجهاز ووضع الاختبار السريع
+### Device and smoke mode
 
 ```python
 DEVICE = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -45,40 +45,43 @@ SMOKE = os.environ.get("SMOKE", "0") == "1"
 SEEDS = [1] if SMOKE else [1, 2]
 ```
 
-- `cudnn.benchmark = True`: بيخلي cuDNN يجرب خوارزميات الـ convolution/attention ويختار الأسرع لمرة واحدة على حساب وقت إقلاع أطول.
-- `SMOKE=1`: وضع «تأكد إن الكود بيشتغل» — بيقلّل كل حاجة ( vocab ٨٠٠، `max_len=32`، `batch_size=32`، `epochs=2`، `d_model=64`، `1+1` طبقة ) وبيشغّل seed واحد بس، عشان finishes في دقايق على CPU.
+- `cudnn.benchmark = True`: lets cuDNN benchmark algorithms once and pick the fastest.
+- `SMOKE=1`: a quick "does it run?" configuration (vocab 800, `max_len=32`, `batch_size=32`,
+  `epochs=2`, `d_model=64`, 1+1 layers, single seed) that finishes in minutes on CPU.
 
-### تثبيت تلقائي للاعتماديات
+### Automatic dependency installation
 
-الأسطر `17-38` بتجرّب `import torch / sentencepiece / sacrebleu`، ولو مش موجودين بتستدعي `pip install` تلقائياً (لـ PyTorch بيستخدم رابط `cu130`).
-> **ملاحظة:** التثبيت التلقائي ده بيعتمد على إنك عندك إنترنت ونظام مناسب؛ الأفضل تثبيت `requirements.txt` مسبقاً (شوف [٠٨ · التشغيل](08-RUNNING.md)).
+Lines `17-38` try importing `torch / sentencepiece / sacrebleu` and call `pip install` if missing
+(for PyTorch it points at the `cu130` wheel index).
+> **Note:**auto-install assumes internet access and a compatible OS; installing
+> `requirements.txt` up front is cleaner (see [08 · Running](08-RUNNING.md)).
 
-### جدول `CFG` الكامل (الأسطر `50-66`)
+### Full `CFG` (Lines `50-66`)
 
-| المفتاح | القيمة | المعنى |
+| Key | Value | Meaning |
 |---|---|---|
-| `split_seed` | `42` | بذرة تقسيم الداتا (ثابتة لكل الموديلات) |
-| `vocab_size` | `4000` | حجم SentencePiece BPE المشترك |
-| `max_len` | `64` | أقصى عدد tokens للجملة |
-| `batch_size` | `64` | حجم الدفعة |
-| `epochs` | `25` | عدد دورات التدريب لكل seed |
-| `learning_rate` | `5e-4` | معدّل AdamW (**ثابت**، من غير warmup) |
-| `weight_decay` | `0.01` | تنظيم L2 |
-| `dropout` | `0.1` | أقل من M1/M2/M3 (اللي بيستخدموا ٠٫٣) |
-| `label_smoothing` | `0.1` | تنعيم التسميات |
-| `beam_size` | `4` | عرض الـ beam search |
-| `d_model` | `256` | بُعد الـ embedding |
-| `n_heads` | `8` | عدد رؤوس الانتباه (كل رأس ٢٥٦/٨ = ٣٢ بُعد) |
-| `n_encoder_layers` / `n_decoder_layers` | `3` / `3` | عدد الطبقات |
-| `d_ff` | `1024` | بُعد الطبقة المخفية في الـ FFN (٤ × d_model) |
+| `split_seed` | `42` | fixed dataset split seed (shared by all models) |
+| `vocab_size` | `4000` | shared SentencePiece BPE vocabulary |
+| `max_len` | `64` | maximum tokens per sentence |
+| `batch_size` | `64` | batch size |
+| `epochs` | `25` | training epochs per seed |
+| `learning_rate` | `5e-4` | AdamW LR (**constant**, no warmup) |
+| `weight_decay` | `0.01` | L2 regularization |
+| `dropout` | `0.1` | lower than M1/M2/M3 (0.3) |
+| `label_smoothing` | `0.1` | label smoothing |
+| `beam_size` | `4` | beam width |
+| `d_model` | `256` | embedding dimension |
+| `n_heads` | `8` | attention heads (32 dims each) |
+| `n_encoder_layers` / `n_decoder_layers` | `3` / `3` | layer counts |
+| `d_ff` | `1024` | FFN hidden dimension (4 × d_model) |
 
 ---
 
-## ٢ · إعداد الداتا والـ Tokenizer (الأسطر `84-173`)
+## 2 · Data and Tokenizer (Lines `84-173`)
 
-دي أهم جزئية في الكود كله لأن **باقي الأكواد تعتمد عليها**.
+This is the most important section because **all other scripts depend on it**.
 
-### أ) كشف اتجاه الجملة (الأسطر `101-116`)
+### a) Column-direction detection (Lines `101-116`)
 
 ```python
 first, second = fields[0], fields[1]
@@ -94,10 +97,10 @@ if arabic and english:
 pairs = list(dict.fromkeys(pairs))
 ```
 
-المنطق بيحاول يفرز أي عمود فيه حروف عربية على إنه «العربية»، والآخر «الإنجليزية»،
-ثم يطبّع ويحذف الأزواج الفاضية والمكررة. `dict.fromkeys` بيحافظ على الترتيب الأصلي بعكس `set`.
+The logic identifies which column contains Arabic characters, normalizes both sides, drops empty
+pairs, and removes duplicates while preserving order (`dict.fromkeys` unlike `set`).
 
-### ب) التقسيم الحتمي (الأسطر `119-133`)
+### b) Deterministic split (Lines `119-133`)
 
 ```python
 indices = np.random.RandomState(CFG["split_seed"]).permutation(len(pairs))
@@ -105,9 +108,9 @@ train_end = int(0.8 * len(pairs))
 validation_end = train_end + int(0.1 * len(pairs))
 ```
 
-بيكتب ٦ ملفات TSV/JSONL + `tokenizer_train.txt` (جمل التدريب بس، عربية وإنجليزية سطر سطر).
+Writes `train.tsv`, `validation.tsv`, `test.tsv`, `tokenizer_train.txt`, and later `*_ids.jsonl`.
 
-### ج) تدريب BPE مشترك (الأسطر `140-154`)
+### c) Shared BPE training (Lines `140-154`)
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -121,16 +124,17 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-- `model_type="bpe"`: Byte-Pair Encoding — بيبدأ من الحروف ويدمج أكتر زوج تكراراً لحد ما يوصل ٤٠٠٠ قطعة.
-- `character_coverage=1.0`: إجباري عشان العربية والإنجليزية مع بعض، وممنوع أي حرف يطلع `<unk>`.
-- `minloglevel=2`: بيكتم رسائل التدريب الكتيرة بتاعة SentencePiece.
+- `model_type="bpe"`: Byte-Pair Encoding — starts from characters and iteratively merges the most
+  frequent pair until reaching 4,000 pieces.
+- `character_coverage=1.0`: required for mixed Arabic + English so no character maps to `<unk>`.
+- `minloglevel=2`: silences verbose SentencePiece training logs.
 
-ثم يترجم كل الجمل لـ `src_ids` و`tgt_ids` ويحفظها في `*_ids.jsonl` كـ JSON فيه النص الأصلي + الـ IDs.
-**دي هي «العقد المشترك» بين T0 وباقي الفريق.**
+It then encodes every sentence into `src_ids` / `tgt_ids` and writes `*_ids.jsonl` containing
+both the text and the token IDs. **This is the shared contract between T0 and the rest of the team.**
 
 ---
 
-## ٣ · Dataset و Collate (الأسطر `193-211`)
+## 3 · Dataset and Collate (Lines `193-211`)
 
 ```python
 class TranslationDataset(Dataset):
@@ -141,15 +145,14 @@ class TranslationDataset(Dataset):
         return torch.tensor(src), torch.tensor([BOS] + tgt[:-1]), torch.tensor(tgt)
 ```
 
-شكل كل عيّنة:
-
-| العائد | المحتوى | الشكل |
+| Return value | Content | Shape |
 |---|---|---|
 | `src` | `[a₁ ... aₙ, EOS]` | `(L_src,)` |
 | `dec_in` | `[BOS, e₁ ... eₘ₋₁]` | `(L_tgt,)` |
 | `dec_target` | `[e₁ ... eₘ, EOS]` | `(L_tgt,)` |
 
-> **انتبه للـ shift:** `dec_in = [BOS] + tgt[:-1]` و`dec_target = tgt` — يعني ديكوّدر بيشوف الكلمة السابقة ويتنبّأ بالجاية (Teacher forcing).
+> **Note the shift:** `dec_in = [BOS] + tgt[:-1]` and `dec_target = tgt` — the decoder sees the
+> previous token and predicts the next one (teacher forcing).
 
 ```python
 def collate(batch):
@@ -161,14 +164,14 @@ def collate(batch):
                                      dtype=torch.bool), diagonal=1)  # (L_tgt, L_tgt)
 ```
 
-- `src_mask` بيتحوّل لـ `key_padding_mask` عن طريق `~mask.squeeze(1).squeeze(1)` → `(B, L_src)`.
-- `tgt_mask` مثلث علوي (بالتقطير) بيمنع الانتباه للمستقبل: `tgt_mask[i, j] = True` لو `j > i`.
+- `src_mask` becomes `key_padding_mask` via `~mask.squeeze(1).squeeze(1)` → `(B, L_src)`.
+- `tgt_mask` is an upper-triangular causal mask: `tgt_mask[i, j] = True` when `j > i`.
 
 ---
 
-## ٤ · PositionalEncoding (الأسطر `213-223`)
+## 4 · PositionalEncoding (Lines `213-223`)
 
-بما إن الانتباه نفسه **مش بيعرف ترتيب الكلمات**، T0 بيضيف ترميز الجيب/جيب التمام الكلاسيكي:
+Since attention itself is **permutation-invariant**, T0 adds the classic sinusoidal encoding:
 
 $$PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10000^{2i/d_{model}}}\right), \qquad
 PE_{(pos, 2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{model}}}\right)$$
@@ -180,12 +183,12 @@ pe[:, 1::2] = torch.cos(position * div)
 self.register_buffer("pe", pe)
 ```
 
-`register_buffer` معناها إن الـ PE مش معامل قابل للتعلّم، بس بيتحفظ مع الـ state_dict وبيتحرّك مع `.to(DEVICE)`.
-الـ `forward` بيعمل `x + self.pe[:x.size(1)].unsqueeze(0)` — ترددات مختلفة لكل بُعد، فكل موضع ليها «بصمة» فريدة.
+`register_buffer` means PE is not learned, but is saved with `state_dict` and follows
+`.to(DEVICE)`. Different frequencies per dimension give every position a unique signature.
 
 ---
 
-## ٥ · طبقة الإنجكودر (الأسطر `225-237`)
+## 5 · Encoder Layer (Lines `225-237`)
 
 ```python
 class TransformerEncoderLayer(nn.Module):
@@ -202,25 +205,27 @@ class TransformerEncoderLayer(nn.Module):
         return x
 ```
 
-ترتيب الطبقة هو **Post-LayerNorm** (الأصلي في ورقة *Attention Is All You Need*):
-`LayerNorm(x + Sublayer(x))`، مش Pre-LN الحديث.
-كل token في العربية بيحضر كل الـ tokens التانية (باستثناء الـ PAD) → تعقيد $O(L^2)$ في الطول.
+This is **Post-LayerNorm** (the original *Attention Is All You Need* layout):
+`LayerNorm(x + Sublayer(x))`. Every Arabic token attends to every other non-PAD token →
+$O(L^2)$ cost in sequence length.
 
 ---
 
-## ٦ · طبقة الديكوّدر (الأسطر `239-260`)
+## 6 · Decoder Layer (Lines `239-260`)
 
-ثلاث sub-layers بـ residuals و LayerNorm:
+Three sub-layers, each with a residual connection and LayerNorm:
 
-1. **Masked Self-Attention** على مخرجات الديكوّدر: `attn_mask=tgt_mask` + `key_padding_mask=tgt_key_padding_mask`.
-2. **Cross-Attention**: `Query` من الديكوّدر، و`Key/Value` من `memory` (مخرجات الإنجكودر)، مع `key_padding_mask=~src_mask...` عشان ما يقرأش الـ PAD بتاع العربية.
-3. **FFN**: `256 → 1024 → 256` مع ReLU.
+1. **Masked Self-Attention** on decoder states: `attn_mask=tgt_mask` + `key_padding_mask=tgt_key_padding_mask`.
+2. **Cross-Attention**: `Query` from decoder, `Key/Value` from `memory` (encoder output),
+   with `key_padding_mask=~src_mask...` so Arabic PAD tokens are ignored.
+3. **FFN**: `256 → 1024 → 256` with ReLU.
 
-> **مهم:** الـ `cross_attn` هي الجسر الوحيد بين العربية والإنجليزية؛ من غيرها الديكوّدر هيولّد كلمات من غير ما يشوف الجملة العربية.
+> **Important:** cross-attention is the only bridge between Arabic and English; without it the
+> decoder would generate text without ever reading the source sentence.
 
 ---
 
-## ٧ · كلاس `Transformer` الكامل (الأسطر `262-285`)
+## 7 · Full `Transformer` Class (Lines `262-285`)
 
 ```python
 class Transformer(nn.Module):
@@ -242,13 +247,13 @@ class Transformer(nn.Module):
         return self.output(y)                      # (B, L_tgt, V)
 ```
 
-- ضرب الـ embedding في $\sqrt{d_{model}}$ بيعوّض تضخيم الـ dot products قبل الـ softmax.
-- الـ output `Linear(d_model, V)` **مش مرتبط** بالـ embedding في T0 (عكس M1/M2).
-- عدد المعاملات يُطبع في السطر `287`: `sum(p.numel() for p in Transformer(CFG).parameters())`.
+- Scaling embeddings by $\sqrt{d_{model}}$ compensates for growing dot-product magnitudes before softmax.
+- The output `Linear(d_model, V)` is **not tied** to the embedding (unlike M1/M2).
+- Parameter count is printed at line `287` via `sum(p.numel() for p in Transformer(CFG).parameters())`.
 
 ---
 
-## ٨ · التدريب (الأسطر `294-353`)
+## 8 · Training (Lines `294-353`)
 
 ```python
 def train_seed(seed):
@@ -265,24 +270,25 @@ def train_seed(seed):
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
-        # validation: نفس الحساب بدون grad
+        # validation: same computation under torch.no_grad()
         if validation_loss < best_loss:
             best_loss = validation_loss
             torch.save(model.state_dict(), checkpoint)     # t0_seed{seed}.pt
 ```
 
-نقاط دقيقة:
+Fine details:
 
-- `ignore_index=PAD`: الـ PAD ما بيدخلش في حساب الخسارة (ما نعاقبش الموديل على حشو وهمي).
-- `clip_grad_norm_(..., 1.0)`: بيمنع انفجار التدرّجات (خصوصاً في أول epochs).
-- **معدّل التعلّم ثابت** طول التدريب: مفيش `lr_at()` ولا scheduler في T0 (عكس الثلاثة التانية).
-- `DataLoader(..., pin_memory=True)`: نقل أسرع CPU→GPU.
-- الحفظ بيحصل لما `validation_loss` تحسّن، يعني ملف `t0_seed{seed}.pt` فيه **أفضل وزن حسب الـ dev**، مش آخر عصر بالضرورة.
-- `set_seed` بيضبط `random` و`numpy` و`torch` و`cuda.manual_seed_all` عشان النتائج تكون قابلة للتكرار.
+- `ignore_index=PAD`: padding never contributes to the loss.
+- `clip_grad_norm_(..., 1.0)`: prevents exploding gradients.
+- **Constant LR** for the whole run: no `lr_at()` or scheduler (unlike the other three scripts).
+- `DataLoader(..., pin_memory=True)`: faster CPU→GPU transfer.
+- Saving occurs whenever `validation_loss` improves, so `t0_seed{seed}.pt` holds the **best dev
+  weights**, not necessarily the last epoch.
+- `set_seed` seeds `random`, `numpy`, `torch`, and `cuda.manual_seed_all` for reproducibility.
 
 ---
 
-## ٩ · Beam Search (الأسطر `359-395`)
+## 9 · Beam Search (Lines `359-395`)
 
 ```python
 def beam_search(model, source_ids, beam_size=4, max_len=64):
@@ -311,19 +317,20 @@ def beam_search(model, source_ids, beam_size=4, max_len=64):
     return [t for t in best[1] if t not in (PAD, BOS, EOS)]
 ```
 
-الخطوات ببساطة:
+Step by step:
 
-1. نبدأ بـ beam واحد:`(score=0, seq=[BOS])`.
-2. في كل خطوة، لكل beam غير منتهي، نحسب احتمالات الـ token الجاي وناخد أعلى ٤.
-3. نرتب كل المرشحين حسب `score / length^0.6` (عقوبة خفيفة ضد الجمل القصيرة جداً، لأن لو مفيش تطبيع الـ beam search بيفضّل الجمل القصيرة).
-4. لما كل الـ beams تطلع `EOS` نوقف، ونرجّع أحسن تسلسل بعد شيل الرموز الخاصة.
+1. Start with a single beam: `(score=0, seq=[BOS])`.
+2. At each step, for each unfinished beam, compute next-token log-probabilities and take the top 4.
+3. Sort all candidates by `score / length^0.6` (mild length penalty; without it beam search
+   strongly prefers very short outputs).
+4. Stop once all beams emit `EOS`, then return the best sequence with special tokens removed.
 
-> **قارن بـ M1/M2:** هنا `model(...)` بتعيد حساب الإنجكودر **لكل beam في كل خطوة** (٤ × ٦٤ مرة في أسوأ حالة)،
-> بينما M1/M2 بيحسبوا الإنجكودر مرة واحدة ويستخدموا `step()`.
+> **Compare with M1/M2:** here `model(...)` **re-runs the encoder for every beam at every step**
+> (up to 4 × 64 full passes), whereas M1/M2 encode once and call `step()`.
 
 ---
 
-## ١٠ · التقييم والاستنتاج (الأسطر `397-432`)
+## 10 · Evaluation and Inference (Lines `397-432`)
 
 ```python
 def evaluate_seed(seed):
@@ -338,22 +345,28 @@ def evaluate_seed(seed):
     return {"seed": seed, "bleu": bleu.score, ...}
 ```
 
-- `test_records` ما استُخدمتش في التدريب ولا في اختيار الـ checkpoint → **تقييم على test فقط**.
-- بيحفظ `t0_results.json` فيه `configuration` و`parameter_count` و`bleu_per_seed` و`mean_bleu` و`spread`.
-- أخيراً `translate("مرحبا كيف حالك؟")`يستخدم أول seed (`SEEDS[0]`).
+- `test_records` is never used for training or checkpoint selection → **test-only evaluation**.
+- Writes `t0_results.json` with `configuration`, `parameter_count`, `bleu_per_seed`,
+  `mean_bleu`, and `spread`.
+- Finally runs `translate("مرحبا كيف حالك؟")` using the first seed (`SEEDS[0]`).
 
 ---
 
-## ⚠️ ملاحظات نقدية وحقائق لازم تنتبه لها
+## ⚠️ Critical Notes & Gotchas
 
-1. **T0 هو «صانع الأصول المشتركة»:** لو شغّلت M1/M2/M3 قبل T0 هيفشلوا برسالة `FileNotFoundError: Run Machine_translation.ipynb first` لإن `shared_outputs/` لسه متعملتش.
-2. **ثابت LR:** مفيش warmup ولا decay في T0، بينما M1/M2/M3 بيستخدموا Warmup + Cosine. ده عامل اختلاف في ديناميكية التدريب مش بس في المعمارية.
-3. **Dropout ٠٫١ مقابل ٠٫٣:** T0 أقل تنظيماً (regularization) من الثلاثة التانية.
-4. **Beam search غير مجمّع (unbatched):** بطيء نسبياً، وبيعيد حساب الإنجكودر في كل خطوة لكل beam.
-5. **لا يوجد Extended Evaluation:** T0 بيطلع BLEU بس، ومش بيحسب chrF / TER / perplexity / token accuracy زي M1/M2/M3 → المقارنة الكاملة لازم تكون بحذر أو بعد إضافة نفس الكود لـ T0.
-6. **اسم الملف في رسالة الخطأ:** M1/M2/M3 بيقولوا «Run Machine_translation.ipynb first» بينما الملف الفعلي في الريبو ده اسمه `Machine_translation_gpu_full_run.py` (نفس الكود).
-7. **`SMOKE` بيقلّل `vocab_size` لـ ٨٠٠:** لو شغّلت T0 بـ `SMOKE=1` ثم شغّلت M1 بدون Smoke، الـ tokenizer هيبقى ٨٠٠ مش ٤٠٠٠ → لازم تشغّل T0 بالوضع العادي قبل أي مقارنة نهائية.
+1. **T0 is the asset producer:** running M1/M2/M3 before T0 fails with
+   `FileNotFoundError: Run Machine_translation.ipynb first` because `shared_outputs/` does not exist yet.
+2. **Constant LR:** no warmup or decay, unlike M1/M2/M3. This is a training-dynamics difference,
+   not just an architectural one.
+3. **Dropout 0.1 vs 0.3:** T0 is less regularized than the other three.
+4. **Unbatched beam search:** relatively slow; re-encodes the source for every beam and step.
+5. **No extended evaluation:** T0 reports only BLEU, not chrF / TER / perplexity / token accuracy
+   like M1/M2/M3 → compare carefully, or port the shared evaluation core to T0 first.
+6. **Misleading error message filename:** M1/M2/M3 say "Run Machine_translation.ipynb first",
+   while the actual script here is `Machine_translation_gpu_full_run.py` (identical code).
+7. **`SMOKE` lowers `vocab_size` to 800:** if you run T0 with `SMOKE=1` and then M1 without it,
+   the tokenizer will have 800 pieces instead of 4,000 → always run T0 normally before final comparisons.
 
 ---
 
-**[← نظرة عامة](01-OVERVIEW.md)** · **[التالي: M1 · BiMamba1](03-M1-BIMAMBA1.md)**
+**[← Overview](01-OVERVIEW.md)** · **[Next: M1 · BiMamba1](03-M1-BIMAMBA1.md)**

@@ -1,35 +1,35 @@
-# ٠٢ · نظرة عامة: إحنا بنعمل إيه بالظبط؟
+# 02 · Overview: What Are We Actually Doing?
 
-[← دليل القراءة](00-GUIDE.md) · [التالي: T0 بالتفصيل](02-T0-TRANSFORMER.md) · [المقارنة](06-COMPARISON.md)
+[← Reading Guide](00-GUIDE.md) · [Next: T0 in Detail](02-T0-TRANSFORMER.md) · [Comparison](06-COMPARISON.md)
 
-## الفكرة في سطرين
+## The Idea in Two Lines
 
-إحنا عايزين **Translator عربي → إنجليزي**. عشان نختار أنسب معمارية، درّبنا ٤ موديلات مختلفة
-على **نفس الداتا** و**نفس التقسيم** و**نفس الـ tokenizer** و**نفس ميزان التقييم**، وغيّرنا بس «البلوك»
-اللي بيقرأ الجملة ويولّد الترجمة:
+We want an **Arabic → English Translator**. To choose the best architecture, we trained four
+different models on **the same data, split, tokenizer, and evaluation setup**, changing only the
+"block" that reads the sentence and generates the translation:
 
-| الكود | اللي اتغيّر |
+| Script | What changed |
 |---|---|
-| `T0` | بلوك **Self-Attention** الكلاسيكي (الـ Transformer الأصلي) |
-| `M1` | بلوك **Mamba1 / S6** (Selective State Space Model) |
-| `M2` | بلوك **Mamba2 / SSD** (نسخة أسرع وأبسط رياضياً من SSM) |
-| `M3` | بلوك **Mamba3** (من repo خارجي) + PositionalEncoding + FFN |
+| `T0` | Classic **Self-Attention** block (the original Transformer) |
+| `M1` | **Mamba1 / S6** block (Selective State Space Model) |
+| `M2` | **Mamba2 / SSD** block (a simpler, faster SSM formulation) |
+| `M3` | **Mamba3** block (from an external repo) + PositionalEncoding + FFN |
 
-![خط أنابيب الداتا المشترك](../assets/pipeline.svg)
+![Shared data pipeline](../assets/pipeline.svg)
 
 ---
 
-## ١ · الداتا: منين جابت الداتا وأزاي اتقسّمت؟
+## 1 · Data: Where It Comes From and How It's Split
 
-مصدر الداتا في كل الأكواد هو نفس الرابط (T0 سطر `72-73`، و M1/M2/M3 في `CFG["data_url"]` أو بيقرؤوا الناتج مباشرة):
+Every script uses the same source (T0 lines `72-73`; M1/M2/M3 consume its outputs):
 
 ```python
 DATA_PATH = Path("ara_.txt")
 DATA_URL = "https://raw.githubusercontent.com/SamirMoustafa/nmt-with-attention-for-ar-to-en/master/ara_.txt"
 ```
 
-ملف `ara_.txt` عبارة عن أسطر **`AR\tEN`** أو **`EN\tAR`** (اتجاه العمودين مش مضمون!).
-عشان كده كود T0 (الأسطر `101-117`) بيكتشف اتجاه كل سطر بنفسه:
+`ara_.txt` contains lines formatted **`AR\tEN`** or **`EN\tAR`** — the column order is not guaranteed!
+T0 (lines `101-117`) therefore detects the direction of each line itself:
 
 ```python
 AR_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
@@ -37,40 +37,43 @@ AR_LETTER      = re.compile(r"[\u0600-\u06FF]")
 
 def normalize_ar(text):
     text = unicodedata.normalize("NFKC", text)
-    text = AR_DIACRITICS.sub("", text)      # شيل التشكيل
-    text = text.replace("\u0640", "")       # شيل Tatweel (ـ)
-    text = re.sub("[إأآٱ]", "ا", text)       # توحيد الألف
-    text = text.replace("ى", "ي")            # توحيد الياء
+    text = AR_DIACRITICS.sub("", text)      # strip diacritics
+    text = text.replace("\u0640", "")       # strip Tatweel (ـ)
+    text = re.sub("[إأآٱ]", "ا", text)       # unify alef variants
+    text = text.replace("ى", "ي")            # unify yeh variants
     text = text.replace("؟", "?").replace("،", ",").replace("؛", ";")
     return re.sub(r"\s+", " ", text).strip()
 ```
 
-> **تفصيلة مهمة:** الكود الفعلي في السطر `93` هو `re.sub(r"\s+", " ", text).strip()`.
-> كمان بيوحّد علامات الترقيم العربية للإنجليزية، بيشيل التشكيل، وبيوحّد `إ/أ/آ/ٱ → ا` و`ى → ي`.
-> الإنجليزية بتاخد `NFKC` وتوحيد المسافات بس (`normalize_en`، سطر `95`).
+> **Detail:** the actual code at line `93` is `re.sub(r"\s+", " ", text).strip()`.
+> It also normalizes Arabic punctuation to ASCII, strips tashkeel, and maps `إ/أ/آ/ٱ → ا` and `ى → ي`.
+> English only gets `NFKC` + whitespace collapsing (`normalize_en`, line `95`).
 
-بعد التنظيف:
+After normalization:
 
 ```python
-pairs = list(dict.fromkeys(pairs))   # إزالة التكرار مع الحفاظ على الترتيب
+pairs = list(dict.fromkeys(pairs))   # remove duplicates, preserve order
 indices = np.random.RandomState(42).permutation(len(pairs))
-train_end      = int(0.8 * len(pairs))
+train_end = int(0.8 * len(pairs))
 validation_end = train_end + int(0.1 * len(pairs))
 ```
 
-| Split | النسبة | الملفات الناتجة |
+| Split | Ratio | Output files |
 |---|---|---|
-| `train` | ٨٠٪ | `shared_outputs/train.tsv` + `train_ids.jsonl` |
-| `validation` (dev) | ١٠٪ | `shared_outputs/validation.tsv` + `validation_ids.jsonl` |
-| `test` | ١٠٪ | `shared_outputs/test.tsv` + `test_ids.jsonl` |
+| `train` | 80% | `shared_outputs/train.tsv` + `train_ids.jsonl` |
+| `validation` (dev) | 10% | `shared_outputs/validation.tsv` + `validation_ids.jsonl` |
+| `test` | 10% | `shared_outputs/test.tsv` + `test_ids.jsonl` |
 
-**ليه `split_seed = 42` ثابت؟** عشان لو شغّلت T0 مرة واحدة، كل موديلات M1/M2/M3 تشتغل على **نفس الجمل بالظبط**، فالفرق في النتيجة يبقى بسبب المعمارية مش بسبب الداتا. دي أول قاعدة في «المقارنة العادلة».
+**Why is `split_seed = 42` fixed?** So that after T0 runs once, every model sees **the exact same
+sentences**, and any difference in BLEU is due to the architecture rather than the data.
+This is rule #1 of a fair comparison.
 
 ---
 
-## ٢ · الـ Tokenizer المشترك: SentencePiece BPE
+## 2 · Shared Tokenizer: SentencePiece BPE
 
-T0 الأسطر `135-154` بيعمل corpus من جمل التدريب بس (العربية والإنجليزية مع بعض في ملف واحد)، ثم يدرّب ** vocabulary واحد مشترك**:
+T0 (lines `135-154`) builds a corpus from **training sentences only** (Arabic and English together),
+then trains a **single shared vocabulary**:
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -84,69 +87,72 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-| ID | الرمز | الاستخدام |
+| ID | Token | Purpose |
 |---|---|---|
-| `0` | `<pad>` | حشو الجمل القصيرة في الـ batch |
-| `1` | `<unk>` | أي token مش معروف |
-| `2` | `<s>` | بداية الجملة (BOS) |
-| `3` | `</s>` | نهاية الجملة (EOS) |
+| `0` | `<pad>` | batch padding |
+| `1` | `<unk>` | unknown piece |
+| `2` | `<s>` | beginning of sequence (BOS) |
+| `3` | `</s>` | end of sequence (EOS) |
 
-`V = tokenizer.get_piece_size()` = ٤٠٠٠ (أو ٨٠٠ في وضع `SMOKE=1`).
-الملف `shared_outputs/shared.model` هو اللي M1/M2/M3 بيحمّلوه ( T0 سطر `152`، M1 سطر `149`، M2 سطر `156`، M3 سطر `210` ).
+`V = tokenizer.get_piece_size()` = 4000 (or 800 under `SMOKE=1`).
+The resulting `shared_outputs/shared.model` is loaded by M1 (line `149`), M2 (line `156`),
+and M3 (line `210`).
 
-**ليه vocabulary مشترك ميزة؟**
-لأن الـ embedding والـ output projection ممكن يتشاركوا (Weight Tying) في M1/M2،
-وحتى في T0/M3 اللي بيستخدموا `nn.Linear(d_model, V)` فعدد الـ logits ثابت ومقارن.
+**Why is a shared vocabulary useful?**
+It allows tying the input embedding and output projection (used in M1/M2), and gives all four
+models an identical output logit dimension.
 
 ---
 
-## ٣ · تحويل الجمل لـ Tensors (Teacher Forcing)
+## 3 · Turning Sentences into Tensors (Teacher Forcing)
 
-الفكرة موحّدة: الديكوّدر يتعلّم يتنبّأ بالـ token الجاي من اللي قبله.
+The common idea: the decoder learns to predict the next token from the previous ones.
 
 ```text
 Arabic  : [a₁, a₂, ..., aₙ, EOS]                 ← src
 English : [e₁, e₂, ..., eₘ, EOS]                 ← target
-decoder input  = [BOS, e₁, ..., eₘ]              ← tgt_in  (مزحوف يمين)
-decoder target = [e₁, ..., eₘ, EOS]              ← tgt_out (اللي لازم يتنبأ بيه)
+decoder input  = [BOS, e₁, ..., eₘ₋₁]            ← tgt_in  (shifted right)
+decoder target = [e₁, ..., eₘ, EOS]              ← tgt_out (what to predict)
 ```
 
-لكن **التفاصيل تختلف قليلاً بين الأكواد** (دي حاجة لازم تعرفها قبل ما تقارن أرقام):
+**However, the details differ slightly across scripts** (important before comparing numbers):
 
-| الكود | مصدر الـ src | معاملة الطول |
+| Script | Source of `src` | Long sentences |
 |---|---|---|
-| **T0** (`200-202`) | `src_ids[:max_len-1] + [EOS]` (من `*_ids.jsonl`) | **يقتطع** (truncate) الزيادة |
-| **M1 / M2** (`176-199`) | `sp.encode(ar)[:L-1] + [EOS]` (من `*.tsv`) | **يحذف الجملة الطويلة تماماً** في التدريب (`drop_long=True` لو الطول `>= max_len`) |
-| **M3** (`264-295`) | `[BOS] + ids[:max_len-2] + [EOS]` (من `*.tsv`) | **يقتطع**، وبيضيف `BOS` للـ src كمان |
+| **T0** (`200-202`) | `src_ids[:max_len-1] + [EOS]` (from `*_ids.jsonl`) | **truncated** |
+| **M1 / M2** (`176-199`) | `sp.encode(ar)[:L-1] + [EOS]` (from `*.tsv`) | **entire pair dropped** in training (`drop_long=True` if either side `>= max_len`) |
+| **M3** (`264-295`) | `[BOS] + ids[:max_len-2] + [EOS]` (from `*.tsv`) | **truncated**, and adds `BOS` to the source too |
 
-> **ملاحظة:** M1/M2 بيستخدموا `train_pairs` (الـ TSV) مع `sp` مش `*_ids.jsonl` رغم إنهم بيحمّلوا الـ JSONL كمان،
-> و M3 بيستخدم `TranslationDataset` الخاص بيه اللي بيضيف BOS للـ source.
+> **Note:** M1/M2 load `*_ids.jsonl` as well but actually encode from `*.tsv` using `sp`;
+> M3 uses its own `TranslationDataset` that prepends `BOS` to both sides.
 
 ---
 
-## ٤ · التدريب: الصيغة العامة
+## 4 · Training: The Common Recipe
 
-![منحنيات معدّل التعلّم](../assets/lr-schedules.svg)
+![Learning-rate schedules](../assets/lr-schedules.svg)
 
-| العنصر | T0 | M1 / M2 | M3 |
+| Component | T0 | M1 / M2 | M3 |
 |---|---|---|---|
-| Optimizer | AdamW | AdamW (مجموعتين: decay / no-decay) | AdamW |
-| LR | `5e-4` **ثابت** | `5e-4` + Warmup 400 + Cosine → `5e-5` | `5e-4` + Warmup 20 + Cosine → `5e-5` |
-| Weight decay | `0.01` | `0.01` (ما بيطبّقش على Bias / LayerNorm / `A_log` / `D` / `dt_bias`) | `0.01` |
-| Loss | `CrossEntropyLoss(ignore_index=PAD, label_smoothing=0.1)` | زيها | زيها (`reduction="sum"` ثم قسمة على عدد الـ tokens) |
+| Optimizer | AdamW | AdamW (decay / no-decay groups) | AdamW |
+| LR | `5e-4` **constant** | `5e-4` + warmup 400 + cosine → `5e-5` | `5e-4` + warmup 20 + cosine → `5e-5` |
+| Weight decay | `0.01` | `0.01` (excludes bias / LayerNorm / `A_log` / `D` / `dt_bias`) | `0.01` |
+| Loss | `CrossEntropyLoss(ignore_index=PAD, label_smoothing=0.1)` | same | same (`reduction="sum"`, divided by token count) |
 | Grad clipping | `1.0` | `1.0` | `1.0` |
-| Epochs | 25 | 25 | 25 (`EPOCHS = 1` Smoke أولاً ثم 25) |
-| Seeds | `[1, 2]` | `[1, 2]` | `SEEDS=[1,2]` بس التدريب الفعلي بـ `SEED=SEEDS[0]` |
-| أفضل checkpoint | حسب أقل `dev loss` | حسب أقل `dev loss` | حسب أقل `val loss` |
+| Epochs | 25 | 25 | 25 (`EPOCHS = 1` smoke first, then 25) |
+| Seeds actually run | `[1, 2]` | `[1, 2]` | `SEEDS=[1,2]` defined but **only seed 1 is trained** |
+| Best checkpoint | lowest `dev loss` | lowest `dev loss` | lowest `val loss` |
 
-**Label smoothing = 0.1** معناها إن الموديل ما يبقاش واثق ١٠٠٪ في الـ token الصح،
-وبيوزّع ١٠٪ من الاحتمال على باقي الـ vocabulary؛ ده بيقلّل الـ overfitting ويحسّن الـ BLEU غالباً.
+**Label smoothing = 0.1** stops the model from becoming 100% confident in the gold token by
+spreading 10% of the probability mass over the rest of the vocabulary; this reduces overfitting
+and usually helps BLEU.
 
 ---
 
-## ٥ · التوليد: Beam Search
+## 5 · Decoding: Beam Search
 
-كل الأكواد بتستخدم `beam = 4`، `max_len = 64`، وتطبيع الطول `length ** 0.6` عند اختيار المسار النهائي:
+All four scripts use `beam = 4`, `max_len = 64`, and length normalization `length ** 0.6`
+when selecting the final hypothesis:
 
 ```python
 score_norm = cumulative_log_prob / (length ** 0.6)
@@ -154,50 +160,55 @@ score_norm = cumulative_log_prob / (length ** 0.6)
 
 ![Beam search](../assets/beam-search.svg)
 
-لكن في **تنفيذين مختلفين**:
+There are **two different implementations**:
 
-1. **M1 / M2 (متقدّم):** بيشغّلوا الـ encoder **مرة واحدة**، يكرّروا الـ memory `beam` مرات، ويستخدموا `model.step()` (ذاكرة الـ SSM المخزّنة) ويُعيدوا ترتيب الـ states كل خطوة. سريع وبيستغل ميزة Mamba الحقيقية: **O(1) لكل token**.
-2. **T0 / M3 (بسيط):** في كل خطوة ولكل beam بيستدعوا `model(...)` على كامل الجملة من جديد (من غير KV-cache ولا SSM-cache). أسهل في القراءة لكن أبطأ.
+1. **M1 / M2 (advanced):** encode the source **once**, repeat memory `beam` times, call
+   `model.step()` with cached SSM states, and reorder states at every step. This exploits
+   Mamba's real advantage: **O(1) per generated token**.
+2. **T0 / M3 (simple):** at every step, for every beam, call `model(...)` on the full prefix
+   from scratch (no KV-cache or SSM cache). Easier to read, slower to run.
 
 ---
 
-## ٦ · التقييم: إزاي نعرف الموديل «كويس»؟
+## 6 · Evaluation: How Do We Know a Model Is "Good"?
 
-![أدوات التقييم](../assets/eval-metrics.svg)
+![Evaluation toolkit](../assets/eval-metrics.svg)
 
-- **T0:** بيعرض corpus BLEU لكل seed + المتوسط والانحراف المعياري بس (`t0_results.json`).
-- **M1 / M2 / M3:** فيه «Shared Evaluation Core» واحد مكرر في الثلاثة (M1 `596-634`، M2 `659-697`، M3 `1116-1154`) بيحسب:
+- **T0:** reports only corpus BLEU per seed + mean and std (`t0_results.json`).
+- **M1 / M2 / M3:** include an identical **Shared Evaluation Core** pasted into all three
+  (M1 `596-634`, M2 `659-697`, M3 `1116-1154`):
 
-| المقياس | يقيس إيه | الأفضل |
+| Metric | Measures | Better |
 |---|---|---|
-| **BLEU** | تطابق n-grams (1–4) مع الترجمة المرجعية + عقوبة القصر | أعلى |
-| **95% CI of BLEU** | فترة ثقة بـ ٢٠٠ إعادة سحب (bootstrap) للجمل | أضيق |
-| **chrF** | تشابه character n-grams (أرحم للتصريفات) | أعلى |
-| **TER** | عدد التعديلات (إدراج/حذف/استبدال/نقل) | أقل |
-| **Length R²** | مدى ملاءمة طول الترجمة لطول المرجع (رقم!) | أقرب لـ 1 |
-| **Perplexity** | `exp(mean NLL)` على test tokens تحت teacher forcing | أقل |
-| **Token accuracy** | نسبة الـ tokens اللي الموديل اختارها صح (top-1) | أعلى |
-| **Exact match** | نسبة الجمل المطابقة تماماً | أعلى |
+| **BLEU** | 1–4 gram overlap with the reference + brevity penalty | higher |
+| **95% CI of BLEU** | bootstrap over 200 resamples of test sentences | narrower |
+| **chrF** | character n-gram F-score (more forgiving of morphology) | higher |
+| **TER** | edits (insert/delete/substitute/shift) to reach the reference | lower |
+| **Length R²** | how well hypothesis length predicts reference length (a number!) | closer to 1 |
+| **Perplexity** | `exp(mean NLL)` on test tokens under teacher forcing | lower |
+| **Token accuracy** | % of reference tokens guessed top-1 | higher |
+| **Exact match** | % of sentences matching the reference exactly | higher |
 
-> **تنبيه علمي موجود في الكود نفسه:** `R²` مقياس انحدار، فلا يُطبّق على الكلمات،
-> لكن على خاصية عددية واحدة هي «طول الجملة بالكلمات». عشان كده بيتسمّى **Length R²** مش «translation R²».
+> **Scientific caveat stated in the code itself:** `R²` is a regression metric, so it cannot be
+> applied to words. Its honest use here is on a numeric property: **sentence length in words**.
+> Always call it **Length R²**, never "translation R²".
 
 ---
 
-## ٧ · خريطة المخرجات (Outputs)
+## 7 · Output Directory Map
 
-| الموديل | مجلد المخرجات | أهم الملفات |
+| Script | Output directory | Key files |
 |---|---|---|
 | T0 | `shared_outputs/` + `t0_outputs/` | `shared.model`, `*.tsv`, `*_ids.jsonl`, `t0_seed*.pt`, `t0_results.json` |
 | M1 | `m1_outputs/` | `m1_seed*.pt`, `m1_eval_results.json`, `m1_plots.png`, `m1_metric_bars.png` |
 | M2 | `m2_outputs/` | `m2_seed*.pt`, `m2_eval_results.json`, `m2_plots.png`, `m2_metric_bars.png` |
 | M3 | `m3_cpu/` + `m3_cpu_outputs/` | `mamba3.py`, `best_mamba3_nmt.pt`, `m3_eval_results.json`, `m3_plots.png` |
 
-> كل المجلدات دي في `.gitignore`، لأنها نتائج تشغيل مش ملفات مصدر.
+> All of these are in `.gitignore` because they are runtime artifacts, not source files.
 
 ---
 
-## التالي
+## Next
 
-ابدأ بـ **[T0 · Transformer بالتفصيل الممل](02-T0-TRANSFORMER.md)** عشان T0 هو اللي بيخلّق `shared_outputs/`،
-وبعدها امشي على M1 ← M2 ← M3.
+Start with **[T0 · Transformer in Detail](02-T0-TRANSFORMER.md)** because T0 creates `shared_outputs/`,
+then continue with M1 → M2 → M3.

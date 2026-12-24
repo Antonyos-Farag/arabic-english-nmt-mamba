@@ -123,7 +123,7 @@ a:hover { text-decoration: underline; }
 .model-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .model-card {
   position: relative;
-  text-align: right;
+  text-align: left;
   background: var(--card);
   border: 2px solid var(--line);
   border-radius: var(--radius);
@@ -245,7 +245,7 @@ textarea#arInput:focus {
 .toggle input:checked + .switch::after { right: 17px; }
 .debounce { display: flex; align-items: center; gap: 6px; }
 .debounce input[type=range] { width: 84px; accent-color: var(--accent); }
-.counter { margin-right: auto; font-variant-numeric: tabular-nums; }
+.counter { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 .primary-btn {
   background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #000));
@@ -305,7 +305,7 @@ textarea#arInput:focus {
 /* ---------- Info card ---------- */
 .info-card {
   background: var(--card); border: 1px solid var(--line);
-  border-right: 5px solid var(--accent);
+  border-left: 5px solid var(--accent);
   border-radius: var(--radius); padding: 20px 24px;
   box-shadow: var(--shadow);
   display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px;

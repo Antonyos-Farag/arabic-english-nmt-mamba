@@ -1,88 +1,89 @@
-# ٠١ · دليل القراءة: إنت جاي منين عايز تروح فين؟
+# 01 · Reading Guide: Where Should I Start?
 
-[← الرئيسية](../README.md) · [التالي: نظرة عامة](01-OVERVIEW.md)
+[← Home](../README.md) · [Next: Overview](01-OVERVIEW.md)
 
-> الهدف من الدليل ده إنك **ما تحسّش إنك دخلت ريبو فيه حاجات كتير وتايه**.
-> كل حاجة ليها مكان واحد واضح، وكل كود ليها تقرير واحد مستقل بيشرحها من أول سطر لآخر سطر.
+> The purpose of this guide is to make sure you **never feel lost in a repo with many files**.
+> Everything has one obvious home, and each of the four scripts has its own self-contained,
+> line-referenced report.
 
 ---
 
-## 🌳 شجرة قرار سريعة
+## 🌳 Quick Decision Tree
 
 ```text
-عايز تعمل إيه؟
+What do you want to do?
 │
-├─ عايز تفهم الفكرة في ٣ دقائق ..................→ [01-OVERVIEW.md](01-OVERVIEW.md)
+├─ Understand the idea in 3 minutes ..............→ [01-OVERVIEW.md](01-OVERVIEW.md)
 │
-├─ عايز تفتح الواجهة وتكتب كلمة تترجمها .........→ [07-GUI.md](07-GUI.md)
+├─ Open the GUI and translate as you type ........→ [07-GUI.md](07-GUI.md)
 │
-├─ عايز تفهم كود معيّن سطر بسطر .................→ اختار بطاقته:
-│     ├─ T0 Transformer ........................→ [02-T0-TRANSFORMER.md](02-T0-TRANSFORMER.md)
-│     ├─ M1 BiMamba1 ...........................→ [03-M1-BIMAMBA1.md](03-M1-BIMAMBA1.md)
-│     ├─ M2 BiMamba2 ...........................→ [04-M2-BIMAMBA2.md](04-M2-BIMAMBA2.md)
-│     └─ M3 BiMamba3 ...........................→ [05-M3-BIMAMBA3.md](05-M3-BIMAMBA3.md)
+├─ Understand one specific script line by line ...→ pick its card:
+│     ├─ T0 Transformer .........................→ [02-T0-TRANSFORMER.md](02-T0-TRANSFORMER.md)
+│     ├─ M1 BiMamba1 ............................→ [03-M1-BIMAMBA1.md](03-M1-BIMAMBA1.md)
+│     ├─ M2 BiMamba2 ............................→ [04-M2-BIMAMBA2.md](04-M2-BIMAMBA2.md)
+│     └─ M3 BiMamba3 ............................→ [05-M3-BIMAMBA3.md](05-M3-BIMAMBA3.md)
 │
-├─ عايز تعرف أنهي معمارية أحسن / الفرق بينهم ....→ [06-COMPARISON.md](06-COMPARISON.md)
+├─ Compare the four architectures ................→ [06-COMPARISON.md](06-COMPARISON.md)
 │
-└─ عايز تشغّل الأكواد فعلياً على GPU .............→ [08-RUNNING.md](08-RUNNING.md)
+└─ Run the scripts on a GPU ......................→ [08-RUNNING.md](08-RUNNING.md)
 ```
 
 ---
 
-## 🧭 ثلاث مسارات مقترحة (اختار حسب وقتك)
+## 🧭 Three Suggested Reading Paths
 
-### ⚡ مسار سريع (١٠ دقائق)
-1. [٠٢ · نظرة عامة](01-OVERVIEW.md) — قسم «الفكرة في سطرين» + رسم خط أنابيب الداتا.
-2. [٠٦ · المقارنة](06-COMPARISON.md) — جدول «ماذا يغيّر كل موديل؟».
-3. [٠٧ · الـ GUI](07-GUI.md) — جرّب الواجهة بنفسك.
+### ⚡ Quick path (10 minutes)
+1. [02 · Overview](01-OVERVIEW.md) — "The idea in two lines" + the data pipeline diagram.
+2. [06 · Comparison](06-COMPARISON.md) — "What changes between models?" tables.
+3. [07 · GUI](07-GUI.md) — try the interface yourself.
 
-### 📖 مسار الطالب / الباحث ( قراءة كاملة )
-1. [٠٢ · نظرة عامة](01-OVERVIEW.md)
-2. `T0` ← `M1` ← `M2` ← `M3` بالترتيب (لأن كل واحد بيبني على اللي قبله).
-3. [٠٦ · المقارنة](06-COMPARISON.md) + [٠٨ · التشغيل](08-RUNNING.md).
+### 📖 Student / researcher path (full reading)
+1. [02 · Overview](01-OVERVIEW.md)
+2. `T0` → `M1` → `M2` → `M3` in order (each builds on the previous one).
+3. [06 · Comparison](06-COMPARISON.md) + [08 · Running](08-RUNNING.md).
 
-### 🔍 مسار المراجعة النقدية / التدقيق
-افتح كل تقرير واقرأ قسم **«ملاحظات نقدية وحقائق لازم تنتبه لها»** في آخره:
-فيه فروق حقيقية في الكودs (مثلاً: M3 بيعمل seed واحد بس رغم إنه بيطبع `SEEDS = [1, 2]`،
-و T0 بيحسب الـ attention من غير cache وقت الـ beam search، و M3 بيضيف PositionalEncoding
-عكس M1/M2). الكلام ده موثّق بأرقام الأسطر ومهم جداً لأي تقرير أكاديمي.
+### 🔍 Critical review / auditing path
+Open each report and jump to **"Critical Notes & Gotchas"** at the end:
+there are real differences across the scripts (e.g. M3 prints `SEEDS = [1, 2]` but only trains
+one seed; T0 has no attention cache during beam search; M3 adds PositionalEncoding while M1/M2
+do not). Every point is backed by line numbers and matters for an honest final report.
 
 ---
 
-## 📐 كيفية قراءة أي تقرير من التقارير الأربعة
+## 📐 Structure of Every Model Report
 
-كل تقرير بيتّبع نفس القالب عشان تفتح أي واحد وتعرف تتحرك فيه فوراً:
+All four reports follow the same template so you can open any of them and navigate instantly:
 
-| القسم | فيه إيه | ليه مهم |
+| Section | What's inside | Why it helps |
 |---|---|---|
-| **بطاقة الملف** | اسم الملف، عدد الأسطر، المدخلات، المخرجات، مجلد الـ outputs | تعرف إيه اللي الكود بياخده وبيطلعه بسرعة |
-| **خريطة الخلايا / الأسطر** | جدول: رقم السطر ← الوظيفة | تقدر تقفز لأي جزء من غير ما تقرأ كله |
-| **الشرح التفصيلي الممل** | كل دالة / كلاس مع الكود والمعادلات وأشكال الـ tensors | الفهم الحقيقي سطر بسطر |
-| **الرسم** | رسم SVG ملوّن مخصّص للموديل | الصورة بتثبّت الفكرة في دماغك |
-| **الربط بالباقي** | إيه اللي اتغير عن الموديل السابق | يبقى المقارنة واضحة من غير تخمين |
-| **ملاحظات نقدية** | نقاط قوة، فروق، وتحفّظات حقيقية في الكود | أمانة علمية + جاهزية للـ report النهائي |
+| **File card** | Filename, line count, inputs, outputs, output directory | Know what the script consumes and produces at a glance |
+| **Cell / line map** | Table: line range → responsibility | Jump straight to any part without reading everything |
+| **Detailed walkthrough** | Every function / class with code, formulas, tensor shapes | True line-by-line understanding |
+| **Diagram** | Dedicated color-coded SVG | Visual anchor for the idea |
+| **Connection to the others** | What changed from the previous model | Makes comparisons obvious, not guesswork |
+| **Critical notes** | Real strengths, differences, and caveats | Scientific honesty + report readiness |
 
 ---
 
-## 📚 مصطلحات هتقابلها كتير (Glossary سريع)
+## 📚 Glossary of Terms You'll See Everywhere
 
-| المصطلح | المعنى البسيط |
+| Term | Plain meaning |
 |---|---|
-| **NMT** | Neural Machine Translation — ترجمة آلية بالشبكات العصبية |
-| **BPE / SentencePiece** | تقسيم الكلمات لقطع صغيرة (subwords) عشان vocabulary ما يكبرش |
-| **Shared vocabulary** | نفس الـ ٤٠٠٠ token للعربية والإنجليزية (توفير + وزن إخراج مرتبط بالـ embedding) |
-| **Teacher forcing** | أثناء التدريب ندي الديكوّدر الكلمة الصح السابقة بدل تخمينه |
-| **Causal mask** | منع الديكوّدر إنه «يشوف» المستقبل وقت توليد كلمة |
-| **Cross-attention** | طبقة بتخلي الديكوّدر يقرأ من مخرجات الإنجكودر |
-| **SSM / S6** | State Space Model selective — ذاكرة متجددة بتتحدث token بـ token بدل الانتباه الكامل |
-| **SSD** | State-Space Duality — صياغة الـ SSM كضرب مصفوفات على شكل chunks (أسرع في التدريب) |
-| **Beam search** | بدل اختيار أحسن كلمة بس، نحتفظ بـ ٤ مسارات مرشحة ونختار الأفضل في الآخر |
-| **sacreBLEU / chrF / TER** | مقاييس تقييم الترجمة مقابل الترجمة المرجعية |
-| **Perplexity** | «مدى دهشة» الموديل للجملة الصحيحة؛ أقل = أفضل |
-| **Checkpoint** | ملف `.pt` فيه أوزان الموديل المحفوظة بعد التدريب |
+| **NMT** | Neural Machine Translation |
+| **BPE / SentencePiece** | Splitting words into subword pieces so the vocabulary stays manageable |
+| **Shared vocabulary** | One 4,000-piece vocabulary for both Arabic and English |
+| **Teacher forcing** | During training, feed the ground-truth previous token to the decoder instead of its own guess |
+| **Causal mask** | Prevent the decoder from attending to future tokens |
+| **Cross-attention** | Layer letting the decoder read the encoder's output |
+| **SSM / S6** | Selective State Space Model — a recurrent memory updated token by token instead of full attention |
+| **SSD** | State-Space Duality — reformulating the SSM as matrix multiplications over chunks |
+| **Beam search** | Keep 4 candidate hypotheses at each step instead of greedily picking one token |
+| **sacreBLEU / chrF / TER** | Translation quality metrics against a reference |
+| **Perplexity** | "How surprised" the model is by the correct tokens; lower is better |
+| **Checkpoint** | A `.pt` file containing trained weights |
 
 ---
 
-![خط أنابيب الداتا المشترك](../assets/pipeline.svg)
+![Shared data pipeline](../assets/pipeline.svg)
 
-**[← الرئيسية](../README.md)** · **[التالي: ٠٢ · نظرة عامة](01-OVERVIEW.md)**
+**[← Home](../README.md)** · **[Next: 02 · Overview](01-OVERVIEW.md)**

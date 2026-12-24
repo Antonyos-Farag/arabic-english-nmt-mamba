@@ -1,61 +1,62 @@
-# ٠٦ · M3 — BiMamba3 + PE + FFN بالتفصيل الممل
+# 06 · M3 — BiMamba3 + PE + FFN in Detail
 
-[← M2](04-M2-BIMAMBA2.md) · [المقارنة الكاملة](06-COMPARISON.md) · [دليل الـ GUI](07-GUI.md)
+[← M2](04-M2-BIMAMBA2.md) · [Full Comparison](06-COMPARISON.md) · [GUI Guide](07-GUI.md)
 
-## 🪪 بطاقة الملف
+## 🪪 File Card
 
 | | |
 |---|---|
-| **الملف** | [`codes/M3_BiMamba3_NMT_with_eval.py`](../codes/M3_BiMamba3_NMT_with_eval.py) |
-| **الأصل** | محوّل من `M3_BiMamba3_NMT_with_eval.ipynb` (٣٣ خلية) |
-| **عدد الأسطر** | ١٢٦٧ سطر (أطول كود في المجموعة) |
-| **العنوان** | BiMamba3 NMT with eval |
-| **المعمارية** | Encoder: Fwd + Bwd `Mamba3` + **PositionalEncoding** + **GELU FFN** · Decoder: `Mamba3` + Cross-Attn + **GELU FFN** + PE |
-| **البلوك** | **خارجي**: بينزّل `mamba3.py` من مستودع `BarryWangQwQ/Mamba-3` وقت التشغيل |
-| **المخرجات** | `mamba3_cpu/mamba3.py` + `m3_cpu_outputs/best_mamba3_nmt.pt` + `m3_eval_results.json` + `m3_plots.png` |
+| **Script** | [`codes/M3_BiMamba3_NMT_with_eval.py`](../codes/M3_BiMamba3_NMT_with_eval.py) |
+| **Origin** | Converted from `M3_BiMamba3_NMT_with_eval.ipynb` (33 cells) |
+| **Lines** | 1,267 (longest script in the set) |
+| **Title** | BiMamba3 NMT with eval |
+| **Architecture** | Encoder: Fwd + Bwd `Mamba3` + **PositionalEncoding** + **GELU FFN** · Decoder: `Mamba3` + Cross-Attn + **GELU FFN** + PE |
+| **Block** | **External**: downloads `mamba3.py` from `BarryWangQwQ/Mamba-3` at runtime |
+| **Outputs** | `mamba3_cpu/mamba3.py` + `m3_cpu_outputs/best_mamba3_nmt.pt` + `m3_eval_results.json` + `m3_plots.png` |
 
-![معمارية M3](../assets/m3-bimamba3.svg)
+![M3 architecture](../assets/m3-bimamba3.svg)
 
-> **خلاصة الفرق عن M1/M2 في سطر:** M3 هو «أقرب موديل للـ Transformer» من ناحية الهيكل
-> (بيضيف PositionalEncoding + FFN زي T0)، مع استبدال الانتباه الذاتي بـ `Mamba3`،
-> لكنه **أقل نضجاً من ناحية كفاءة الاستنتاج والمقارنة العادلة** (شوف الملاحظات النقدية في الآخر).
+> **One-line summary vs M1/M2:** M3 is the **most Transformer-like** of the three Mamba variants
+> (it adds PositionalEncoding + FFN like T0), replacing self-attention with `Mamba3`,
+> but it is **less mature in inference efficiency and fair-comparison protocol**
+> (see Critical Notes at the end).
 
 ---
 
-## 🗺️ خريطة الكود (٣٣ خلية)
+## 🗺️ Code Map (33 Cells)
 
-| الخلية | الأسطر | الوظيفة |
+| Cell | Lines | Responsibility |
 |---|---|---|
-| Cell 1-2 | `4-9` | أوامر `%pip install` (mamba من state-spaces، sentencepiece، sacrebleu، einops) |
-| Cell 3 | `11-24` | **تنزيل `mamba3.py`** من GitHub إلى `mamba3_cpu/` |
-| Cell 4 | `26-52` | اختبار Forward: `Mamba3(d_model=64, d_state=16, expand=2, headdim=32, ngroups=1, is_mimo=False)` |
-| Cell 5 | `54-94` | اختبار Backward: `MSELoss` + `loss.backward()` + عدّ المعاملات اللي وصلها gradient |
-| Cell 7 | `99-151` | `SEEDS=[1,2]`، إجبار CUDA، `CFG`، `set_seed` |
-| Cell 8 | `153-233` | تحميل `shared_outputs/` + `SUBSET` / `N_TEST_EVAL` + أسماء بديلة للـ IDs |
-| Cell 9-11 | `235-244` | خلايا محذوفة عمداً (التنظيف اتعمل في T0) |
-| Cell 12 | `246-349` | `TranslationDataset` + `collate_fn` + تعريف الـ DataLoaders وطباعة شكل أول batch |
+| Cell 1-2 | `4-9` | `%pip install` commands (mamba from state-spaces, sentencepiece, sacrebleu, einops) |
+| Cell 3 | `11-24` | **Downloads `mamba3.py`** from GitHub to `mamba3_cpu/` |
+| Cell 4 | `26-52` | Forward test of `Mamba3(d_model=64, d_state=16, expand=2, headdim=32, ngroups=1, is_mimo=False)` |
+| Cell 5 | `54-94` | Backward test: `MSELoss` + `loss.backward()` + gradient count |
+| Cell 7 | `99-151` | `SEEDS=[1,2]`, CUDA requirement, `CFG`, `set_seed` |
+| Cell 8 | `153-233` | Load `shared_outputs/` + `SUBSET` / `N_TEST_EVAL` + aliases for IDs |
+| Cell 9-11 | `235-244` | Cells intentionally omitted (preprocessing done in T0) |
+| Cell 12 | `246-349` | `TranslationDataset` + `collate_fn` + DataLoaders + first-batch shape print |
 | Cell 13 | `351-507` | `PositionalEncoding` + `Mamba3EncoderBlock` + `Mamba3Encoder` |
 | Cell 14 | `509-621` | `Mamba3DecoderBlock` + `Mamba3Decoder` |
-| Cell 15 | `623-687` | `Mamba3NMT` + عدّ المعاملات |
-| Cell 16 | `689-716` | اختبار تمرير أمامي والتحقق من شكل `logits` |
-| Cell 17-18 | `718-774` | `criterion` + `optimizer` + `lr_at` (متكرّر مرتين!) + `run_epoch` |
-| Cell 19 | `776-836` | **Smoke training**: عصر واحد + حفظ `best_mamba3_nmt.pt` |
-| Cell 20 | `838-873` | **Causality test**: تغيير المستقبل ما يأثرش على الماضي |
-| Cell 21 | `875-919` | **Full training**: ٢٥ عصر + `history` + حفظ أفضل val loss |
-| Cell 22 | `921-942` | تحميل أفضل checkpoint + حساب `test_loss` |
-| Cell 23 | `944-950` | تحميل `shared_outputs/shared.model` |
-| Cell 24 | `952-1024` | `beam_search()` (غير مجمّع، من غير cache) |
-| Cell 25 | `1026-1037` | ترجمة جملة تجريبية |
-| Cell 26 | `1039-1091` | توليد ترجمات كل الـ test + `sacrebleu.corpus_bleu` |
+| Cell 15 | `623-687` | `Mamba3NMT` + parameter count |
+| Cell 16 | `689-716` | Forward pass test and `logits` shape assertion |
+| Cell 17-18 | `718-774` | `criterion` + `optimizer` + `lr_at` (duplicated twice!) + `run_epoch` |
+| Cell 19 | `776-836` | **Smoke training**: 1 epoch + save `best_mamba3_nmt.pt` |
+| Cell 20 | `838-873` | **Causality test**: changing future tokens must not change past predictions |
+| Cell 21 | `875-919` | **Full training**: 25 epochs + `history` + best-val checkpoint |
+| Cell 22 | `921-942` | Load best checkpoint + compute `test_loss` |
+| Cell 23 | `944-950` | Load `shared_outputs/shared.model` |
+| Cell 24 | `952-1024` | `beam_search()` (unbatched, no cache) |
+| Cell 25 | `1026-1037` | Translate a sample sentence |
+| Cell 26 | `1039-1091` | Generate translations for the entire test set + `sacrebleu.corpus_bleu` |
 | Cell 27-28 | `1093-1182` | Shared Evaluation Core + `teacher_forced_metrics` + `m3_eval_results.json` |
-| Cell 29-31 | `1184-1257` | رسومات matplotlib (٢×٢) — `plot_metric_bars` معرّفة لكن **مش مستدعاة** |
-| Cell 32-33 | `1259-1267` | Fair-comparison checklist + طباعة `SEEDS = [1, 2]` |
+| Cell 29-31 | `1184-1257` | matplotlib plots (2×2) — `plot_metric_bars` is defined but **never called** |
+| Cell 32-33 | `1259-1267` | Fair-comparison checklist + print `SEEDS = [1, 2]` |
 
 ---
 
-## ١ · تثبيت وتنزيل بلوك Mamba3 (الأسطر `4-94`)
+## 1 · Installing and Obtaining the Mamba3 Block (Lines `4-94`)
 
-### أ) الاعتماديات
+### a) Dependencies
 
 ```python
 # %pip install --no-build-isolation git+https://github.com/state-spaces/mamba.git
@@ -63,7 +64,7 @@
 # %pip install einops
 ```
 
-### ب) تنزيل الكود الخارجي وقت التشغيل
+### b) Runtime download of external code
 
 ```python
 url = "https://raw.githubusercontent.com/BarryWangQwQ/Mamba-3/main/mamba3.py"
@@ -73,10 +74,11 @@ sys.path.insert(0, os.path.abspath("mamba3_cpu"))
 from mamba3 import Mamba3
 ```
 
-> ⚠️ **نقطة مهمة للـ reproducibility:** الموديل بيتنزّل من فرع `main` **بدون تثبيت commit محدد**،
-> فلو اتعدّل `mamba3.py` على GitHub ممكن النتائج تتغيّر. للأمان احفظ نسخة من الملف بجانب الكود أو ثبّت commit.
+> ⚠️ **Reproducibility concern:** the block is pulled from branch `main` **without pinning a
+> commit**, so if `mamba3.py` changes on GitHub the results may change. Save a local copy next
+> to the script or pin a commit.
 
-### ج) اختبارات ما قبل التدريب (Cell 4-5)
+### c) Pre-training tests (Cells 4-5)
 
 ```python
 model = Mamba3(d_model=64, d_state=16, expand=2, headdim=32,
@@ -92,23 +94,23 @@ grad_count = sum(p.grad is not None for p in model.parameters())
 assert grad_count > 0
 ```
 
-الهدف: التأكد إن `Mamba3` بيشتغل على الجهاز وبيمرّر التدرّجات قبل ما ندخل في التدريب الطويل.
-معنى `is_mimo=False`: وضع **SISO** (Single-Input Single-Output) بدل MIMO متعدد القنوات.
+These verify that `Mamba3` runs on the device and propagates gradients before long training.
+`is_mimo=False` selects **SISO** (Single-Input Single-Output) rather than multi-input MIMO mode.
 
 ---
 
-## ٢ · `CFG` (الأسطر `114-142`)
+## 2 · `CFG` (Lines `114-142`)
 
 ```python
 SEEDS = [1, 2]; SEED = SEEDS[0]
 CFG = {
     "seed": SEED, "vocab_size": 4000, "max_len": 64,
-    "batch_size": 16,                             # ← أصغر بكتير من 64 في T0/M1/M2
+    "batch_size": 16,                             # ← much smaller than 64 in T0/M1/M2
     "epochs": 3 if SMOKE else 25,
-    "warmup": 20,                                 # ← أصغر بكتير من 400
+    "warmup": 20,                                 # ← much smaller than 400
     "learning_rate": 5e-4, "weight_decay": 0.01,
     "dropout": 0.3, "label_smoothing": 0.1,
-    "d_model": 128,                               # ← أصغر من 512 في M1/M2
+    "d_model": 128,                               # ← smaller than 512 in M1/M2
     "n_encoder_layers": 3, "n_decoder_layers": 3,
     "d_state": 16, "expand": 2, "headdim": 32,
     "ngroups": 1, "is_mimo": False,
@@ -116,20 +118,20 @@ CFG = {
 }
 ```
 
-| المعامل | T0 | M1 / M2 | M3 | ليه مختلف؟ |
+| Parameter | T0 | M1 / M2 | M3 | Why different? |
 |---|---|---|---|---|
-| `d_model` | 256 | 512 | **128** | `mamba3.py` أثقل في الذاكرة، فصغّروا النموذج |
-| `batch_size` | 64 | 64 | **16** | نفس السبب (VRAM) |
-| `warmup` | — | 400 | **20** | عدد خطوات أقل لأن `batch_size` أصغر → خطوات أكثر لكل عصر |
-| `n_heads` (cross-attn) | 8 (CFG) | 8 (CFG) | **4 (مكتوب بـ hardcode في `Mamba3NMT`)** | مش موجود في `CFG` إطلاقاً |
-| `PositionalEncoding` | ✅ | ❌ | ✅ | M3 بيضيف PE |
-| `FFN` لكل بلوك | ✅ (ReLU, 4d) | ❌ | ✅ (GELU, 4d) | M3 أقرب للـ Transformer |
+| `d_model` | 256 | 512 | **128** | `mamba3.py` is heavier in memory, so the model was shrunk |
+| `batch_size` | 64 | 64 | **16** | same reason (VRAM) |
+| `warmup` | — | 400 | **20** | smaller batch → more steps per epoch |
+| `n_heads` (cross-attn) | 8 (CFG) | 8 (CFG) | **4 (hardcoded in `Mamba3NMT`)** | absent from `CFG` |
+| `PositionalEncoding` | ✅ | ❌ | ✅ | M3 adds PE |
+| `FFN` per block | ✅ (ReLU, 4d) | ❌ | ✅ (GELU, 4d) | M3 is closer to Transformer |
 
 ---
 
-## ٣ · Dataset و Collate (الأسطر `255-331`)
+## 3 · Dataset and Collate (Lines `255-331`)
 
-**فرق واضح عن M1/M2:** كل من `src` و`tgt` بياخدوا `BOS` في الأول:
+**Clear difference from M1/M2:** both `src` and `tgt` receive `BOS` at the front:
 
 ```python
 def encode(self, text):
@@ -146,14 +148,15 @@ def collate_fn(batch):
             "tgt_padding_mask": tgt_input.eq(PAD_ID)}
 ```
 
-بيستخدم `pad_sequence` من PyTorch (زي T0) ويرجّع **dict** مش tuple (زي M1/M2).
-كمان `collate_fn` بيرجّع `tgt_padding_mask` بس ما بيستخدمهاش فعلياً في التدريب (الـ loss بيستخدم `ignore_index=PAD_ID`).
+Uses `pad_sequence` (like T0) and returns a **dict** (unlike M1/M2's tuple).
+`tgt_padding_mask` is returned but **not actually used** in training (the loss uses `ignore_index=PAD_ID`).
 
 ---
 
-## ٤ · PositionalEncoding (الأسطر `362-383`)
+## 4 · PositionalEncoding (Lines `362-383`)
 
-نفس فكرة T0 (sin/cos)، بس بـ `dropout` و`max_len=512` ومع `div_term[:d_model // 2]` في الـ cos:
+Same sin/cos idea as T0, with `dropout`, `max_len=512`, and slicing
+`div_term[:d_model // 2]` for the cosine terms:
 
 ```python
 pe = torch.zeros(1, max_len, d_model)
@@ -161,15 +164,15 @@ pe[0, :, 0::2] = torch.sin(position * div_term)
 pe[0, :, 1::2] = torch.cos(position * div_term[:d_model // 2])
 ```
 
-> **مفارقة تصميمية:** M1 وM2 ما احتاجوش PE لأن الـ recurrence نفسها بيحمل الترتيب.
-> M3 بيضيفه رغم إن `Mamba3` كمان SSM — ده بيخلّي_encoder/decoder «هجين» أقرب للـ Transformer،
-> وقد يكون سبباً في تحسّن الترجمة أو العكس؛ مفيش اختبار مقارن داخل الكود يثبت أيهما.
+> **Design paradox:** M1 and M2 need no PE because their recurrence carries order.
+> M3 adds PE even though `Mamba3` is also an SSM — making it a hybrid closer to the Transformer.
+> Whether that helps or hurts is not isolated by an ablation inside this code.
 
 ---
 
-## ٥ · `Mamba3EncoderBlock` (الأسطر `386-472`)
+## 5 · `Mamba3EncoderBlock` (Lines `386-472`)
 
-التركيبة (Pre-LN زي M1/M2 + FFN زي T0):
+Structure (Pre-LN like M1/M2 + FFN like T0):
 
 ```text
 x → LayerNorm1 → [ Forward Mamba3(→)  +  Backward Mamba3(←) ]
@@ -178,9 +181,10 @@ x → LayerNorm1 → [ Forward Mamba3(→)  +  Backward Mamba3(←) ]
                  → LayerNorm2 → FFN(d → 4d → GELU → d) → dropout → +residual
 ```
 
-### الانعكاس الآمن للـ PAD (الأسطر `437-455`)
+### Safe PAD reversal (Lines `437-455`)
 
-هنا فرق تنفيذي مهم عن M1/M2: بدل `torch.gather` المتجهي، M3 بيستخدم **حلقة Python على صفوف الـ batch**:
+Here is a notable implementation difference from M1/M2: instead of vectorized `torch.gather`,
+M3 uses a **Python loop over batch rows**:
 
 ```python
 backward_input = x_norm.clone()
@@ -193,15 +197,17 @@ for i, length in enumerate(lengths.tolist()):
     backward_output[i, :valid_length] = torch.flip(backward_output[i, :valid_length], dims=[0])
 ```
 
-- **النتيجة صحيحة** (نفس فكرة `make_rev_idx` بس بطريقة تانية).
-- **الأداء أبطأ** لأن `.tolist()` بيعمل CPU sync لكل batch وحلقة Python بتمشي على كل جملة.
-- كمان `x = x.masked_fill(padding_mask.unsqueeze(-1), 0.0)` بيصفّر الـ PAD بعد دمج الاتجاهين عشان ما يتأثرش الـ FFN والـ LayerNorm بالحشو.
+- **Functionally correct** (same idea as `make_rev_idx`, different method).
+- **Slower** because `.tolist()` triggers a CPU sync per batch and a Python loop iterates over rows.
+- `x = x.masked_fill(padding_mask.unsqueeze(-1), 0.0)` zeros out PAD after merging directions
+  so FFN and LayerNorm are not affected by padding.
 
-`Mamba3Encoder` (الأسطر `475-504`): `embedding * sqrt(d)` → `PositionalEncoding` → `masked_fill(PAD=0)` → ٣ `Mamba3EncoderBlock` → `LayerNorm`.
+`Mamba3Encoder` (lines `475-504`): `embedding * sqrt(d)` → `PositionalEncoding` →
+`masked_fill(PAD=0)` → 3 `Mamba3EncoderBlock`s → `LayerNorm`.
 
 ---
 
-## ٦ · `Mamba3DecoderBlock` و `Mamba3Decoder` (الأسطر `511-618`)
+## 6 · `Mamba3DecoderBlock` and `Mamba3Decoder` (Lines `511-618`)
 
 ```python
 x = residual + dropout(self.mamba(self.norm1(x)))                    # Causal Mamba3
@@ -212,13 +218,13 @@ x = residual + dropout(a)
 x = x + dropout(self.feed_forward(self.norm3(x)))                    # GELU FFN 4×d
 ```
 
-`Mamba3Decoder` بيضيف `PositionalEncoding`، و**بيستخدم `output_projection = nn.Linear(d_model, vocab_size)` مستقل**
-(مفيش Weight Tying عكس M1/M2).
-وفي `Mamba3NMT` (السطر `647`) عدد رؤوس الـ cross-attention مكتوب `n_heads=4` مباشرة.
+`Mamba3Decoder` adds `PositionalEncoding` and uses a **separate
+`output_projection = nn.Linear(d_model, vocab_size)`** (no weight tying, unlike M1/M2).
+In `Mamba3NMT` (line `647`), the cross-attention head count is hardcoded to `n_heads=4`.
 
 ---
 
-## ٧ · `run_epoch` والـ LR Schedule (الأسطر `725-811`)
+## 7 · `run_epoch` and LR Schedule (Lines `725-811`)
 
 ```python
 criterion = nn.CrossEntropyLoss(ignore_index=PAD_ID,
@@ -229,16 +235,18 @@ LR_STEP = 0
 LR_TOTAL_STEPS = CFG["epochs"] * max(1, len(train_loader))
 ```
 
-![منحنيات LR](../assets/lr-schedules.svg)
+![LR schedules](../assets/lr-schedules.svg)
 
-- `lr_at(step)`: Warmup خطي لـ ٢٠ خطوة ثم Cosine حتى ١٠٪ من LR (`5e-5`).
-- `run_epoch()`: بيجمع `loss_sum` و`valid_tokens` ويرجّع **متوسط الخسارة لكل token** (دقيق، زي `dev_loss` في M1/M2).
-- `clip_grad_norm_(..., max_norm=1.0)` قبل `optimizer.step()`.
-- `LR_STEP` **متغير عام** بيكمل من الـ smoke training للـ full training (ما بيتصفّرش).
+- `lr_at(step)`: linear warmup for 20 steps, then cosine decay to 10% (`5e-5`).
+- `run_epoch()`: accumulates `loss_sum` and `valid_tokens`, returning **loss per token**
+  (accurate, like `dev_loss` in M1/M2).
+- `clip_grad_norm_(..., max_norm=1.0)` before `optimizer.step()`.
+- `LR_STEP` is a **global** counter that continues from smoke training into full training
+  (it is not reset).
 
 ---
 
-## ٨ · اختبار السببية (Causality Test) (الأسطر `840-873`)
+## 8 · Causality Test (Lines `840-873`)
 
 ```python
 modified_tgt = tgt.clone()
@@ -248,16 +256,17 @@ difference = (original_logits[:, :test_position, :] -
 print("Causality test passed!" if difference < 1e-5 else "Causality test failed!")
 ```
 
-فكرته: لو غيّرنا الكلمات من الموضع ٣ وما بعده، **مفيش أي تغيير مفروض يظهر في التنبؤات قبل الموضع ٣**.
-ده بيثبت إن الديكوّدر سببي (ما بيتطلّعش للمستقبل) رغم إن مفيهوش `tgt_mask` صريح.
-> ملاحظة: الكود بيطبع النتيجة بس **ما بيعملش `assert`** (عكس M1/M2 اللي بيوقفوا عند الفشل).
+Idea: if we change tokens from position 3 onward, **no prediction before position 3 should
+change**. This proves the decoder is causal (never looks ahead) even without an explicit
+`tgt_mask`.
+> Note: the script only **prints** pass/fail; it does **not `assert`** (unlike M1/M2 which halt on failure).
 
 ---
 
-## ٩ · التدريب: Smoke ثم Full (الأسطر `877-942`)
+## 9 · Training: Smoke then Full (Lines `877-942`)
 
 ### Smoke (Cell 19)
-`EPOCHS = 1` بس، بيحفظ `best_mamba3_nmt.pt` وبيطبع «Training smoke test completed».
+`EPOCHS = 1`, saves `best_mamba3_nmt.pt` and prints "Training smoke test completed".
 
 ### Full (Cell 21)
 ```python
@@ -267,20 +276,21 @@ for epoch in range(EPOCHS):
     val_loss   = run_epoch(model, val_loader, training=False)
     history["train_loss"].append(train_loss)
     history["val_loss"].append(val_loss)
-    print(f"\nEpoch {epoch + 2}/{EPOCHS + 1}")     # ← +2 لأن عصر الـ smoke سبقه
+    print(f"\nEpoch {epoch + 2}/{EPOCHS + 1}")     # ← +2 because the smoke epoch came first
     if val_loss < best_val_loss:
         torch.save({"epoch": epoch + 2, "model_state_dict": ...,
                     "optimizer_state_dict": ..., "val_loss": ..., "config": CFG}, BEST_MODEL_PATH)
 ```
 
-> **انتبه:** الموديل **ما بيتعادش تهيئته** قبل الـ full training، يعني بيدّرب من وزن الـ smoke مش من الصفر،
-> و`LR_STEP` كمان مستمر. ده مقصود غالباً كـ «يكمل التدريب» بس لازم تُذكر في التقرير.
+> **Attention:** the model is **not re-initialized** before full training, so it continues from
+> the smoke-trained weights rather than from scratch, and `LR_STEP` keeps increasing.
+> This is likely intentional ("continue training") but must be reported honestly.
 
-ثم Cell 22 بيحمّل أفضل checkpoint ويحسب `test_loss` (خسارة teacher forcing على test).
+Cell 22 then loads the best checkpoint and computes `test_loss` (teacher-forced loss on test).
 
 ---
 
-## ١٠ · Beam Search واختبار الـ Test (الأسطر `956-1091`)
+## 10 · Beam Search and Test Evaluation (Lines `956-1091`)
 
 ```python
 def beam_search(model, sentence, sp, beam_size=4, max_len=CFG["max_len"], alpha=0.6):
@@ -289,7 +299,7 @@ def beam_search(model, sentence, sp, beam_size=4, max_len=CFG["max_len"], alpha=
     for _ in range(max_len - 1):
         for tokens, score, finished in beams:
             tgt = torch.tensor([tokens], dtype=torch.long, device=DEVICE)
-            logits = model(src, tgt, src_padding_mask)    # ← إعادة تشغيل كاملة لكل beam!
+            logits = model(src, tgt, src_padding_mask)    # ← full model re-run per beam!
             log_probs = F.log_softmax(logits[0, -1], dim=-1)
             top_scores, top_ids = torch.topk(log_probs, beam_size)
         beams = sorted(candidates, key=normalized_score, reverse=True)[:beam_size]
@@ -298,46 +308,53 @@ def beam_search(model, sentence, sp, beam_size=4, max_len=CFG["max_len"], alpha=
     return sp.decode([t for t in best_tokens if t not in (PAD_ID, BOS_ID, EOS_ID)])
 ```
 
-**مقارنة سريعة:**
+**Comparison:**
 
 | | M1 / M2 | M3 |
 |---|---|---|
-| Encoder | مرة واحدة | مرة واحدة لكل beam/خطوة (جوه `model(...)`) |
-| Decoder | `step()` بذاكرة مخزّنة | إعادة حساب من الصفر |
-| الموازاة | `(B × beam)` دفعة واحدة | جملة واحدة، حلقة Python |
+| Encoder | once | once per beam/step (inside `model(...)`) |
+| Decoder | `step()` with cached state | recomputed from scratch |
+| Parallelism | `(B × beam)` in one batch | one sentence, Python loops |
 
-Cell 26 بيمرّ على `test_loader`، يفكّ ترميز `src` بـ `sp.decode` ثم يدخلها `beam_search` اللي **يعيد ترميزها بـ `sp.encode`**،
-ويحسب `sacrebleu.corpus_bleu(hypotheses, [references])`.
-كمان الـ `references` هنا متفكّكة من `tgt_output` (يعني مرّت على الـ tokenizer)،
-عكس M1/M2 اللي بيقارنوا بالـ English الخام من `*.tsv` → **فرق بسيط في تطبيق BLEU بين M3 والباقي**.
-
----
-
-## ١١ · التقييم الموسّع والرسومات (الأسطر `1093-1257`)
-
-نفس الـ Shared Evaluation Core بتاع M1/M2 + `teacher_forced_metrics(model, test_loader)` + `m3_eval_results.json`.
-الرسومات: `make_plots(hypotheses, references, ..., hist, "m3_cpu_outputs/m3_plots.png")` بس (٢×٢)،
-ودالة `plot_metric_bars` معرّفة لكن **ما اتستدعتش** لأن M3 ما عندهوش `all_eval` لكل seed.
+Cell 26 iterates over `test_loader`, decodes source token IDs with `sp.decode` and then
+**re-encodes them inside `beam_search`**, and computes `sacrebleu.corpus_bleu(hypotheses, [references])`.
+Its `references` are decoded from `tgt_output` (i.e. passed through the tokenizer), whereas
+M1/M2 compare against raw English strings from `*.tsv` → **a small BLEU-protocol difference
+between M3 and the others**.
 
 ---
 
-## ⚠️ ملاحظات نقدية وحقائق لازم تنتبه لها (مهمة جداً للتقرير)
+## 11 · Extended Evaluation and Plots (Lines `1093-1257`)
 
-1. **Seed واحد بس فعلياً:** رغم إن `SEEDS = [1, 2]` في السطر `114` وبيتطبع في Cell 33 كـ «Required fair-comparison seeds»،
-   الكود **ما بيعملش حلقة على الـ seeds** وبيستخدم `SEED = SEEDS[0]` بس. يعني M3 مش ملتزم ببروتوكول «seedين + mean/std» اللي M1/M2 التزموا بيه.
-2. **تنزيل خارجي غير مثبّت:** `mamba3.py` بيتنزّل من `main` وقت التشغيل، فالنسخة مش مضمونة.
-3. **أبعاد مختلفة بكتير:** `d_model=128` و`batch_size=16` و`warmup=20` مقابل `512 / 64 / 400` في M1/M2.
-   فالفرق في النتائج بين M3 والباقي **مش ناتج عن نوع البلوك وحده**، بل عن حجم الموديل والموارد كمان.
-4. **PositionalEncoding + FFN:** خلّوا M3 أقرب للـ Transformer، بس عكس وفّر الـ PE اللي M1/M2 استغنوا عنه.
-5. **انعكاس بـ Python loop:** صحيح وظيفياً لكن أبطأ من `torch.gather` المتجهي في M1/M2.
-6. **مفيش `step()` ولا KV/SSM cache:** فالـ beam search أبطأ بكتير من M1/M2.
-7. **تكرار تعريف `criterion` و`optimizer` في Cell 17 وCell 18:** بيصفّر حالة الـ optimizer قبل `run_epoch` (لا ضرر قبل التدريب، بس غير نظيف).
-8. **`n_heads=4` hardcode** في `Mamba3NMT` مش في `CFG`، فتعديله محتاج تعديل الكود مباشرة.
-9. **اختبار السببية بلا `assert`:** بيطبع «passed/failed» بس وما بيوقفش التنفيذ لو فشل.
-10. **اسم مجلد المخرجات `m3_cpu_outputs`** رغم إن الكود بيجبر على CUDA (`raise RuntimeError` لو مفيش GPU).
-11. **`plot_metric_bars` غير مستدعاة** ولا فيه مقارنة بين seedين.
-12. **اعتماد `tqdm`:** مستورد في Cell 26 بدون تثبيت تلقائي → لازم يكون مثبّت مسبقاً.
+Same Shared Evaluation Core as M1/M2 + `teacher_forced_metrics(model, test_loader)` +
+`m3_eval_results.json`.
+Plots: only `make_plots(hypotheses, references, ..., hist, "m3_cpu_outputs/m3_plots.png")` (2×2);
+`plot_metric_bars` is defined but **never called** because M3 has no `all_eval` across seeds.
 
 ---
 
-**[← M2](04-M2-BIMAMBA2.md)** · **[التالي: المقارنة الكاملة](06-COMPARISON.md)**
+## ⚠️ Critical Notes & Gotchas (Very Important for the Report)
+
+1. **Only one seed actually trained:** although `SEEDS = [1, 2]` at line `114` is printed in Cell 33
+   as "Required fair-comparison seeds", the code **has no seed loop** and uses `SEED = SEEDS[0]`
+   only. M3 therefore does not follow the 2-seed mean/std protocol used by M1/M2.
+2. **Unpinned external download:** `mamba3.py` is fetched from `main` at runtime, so the version
+   is not guaranteed.
+3. **Very different scale:** `d_model=128`, `batch_size=16`, `warmup=20` vs `512 / 64 / 400` in
+   M1/M2. Any difference vs M1/M2 is **not solely due to the block type** but also model capacity.
+4. **PositionalEncoding + FFN:** makes M3 more Transformer-like, opposite to M1/M2's choice to
+   drop PE and FFN.
+5. **Python-loop reversal:** functionally correct but slower than M1/M2's vectorized `torch.gather`.
+6. **No `step()` / cache:** beam search is substantially slower than M1/M2.
+7. **Duplicate `criterion` / `optimizer` definitions in Cells 17 and 18:** resets optimizer state
+   before `run_epoch` (harmless before training starts, but untidy).
+8. **`n_heads=4` hardcoded** in `Mamba3NMT`, not in `CFG`; changing it requires editing the class.
+9. **Causality test has no `assert`:** prints "passed/failed" without halting.
+10. **Output folder is named `m3_cpu_outputs`** even though the script requires CUDA.
+11. **`plot_metric_bars` unused** and no cross-seed comparison.
+12. **`tqdm` dependency:** imported in Cell 26 without an auto-install fallback → must be
+    pre-installed.
+
+---
+
+**[← M2](04-M2-BIMAMBA2.md)** · **[Next: Full Comparison](06-COMPARISON.md)**

@@ -1,8 +1,8 @@
-# ٠٩ · دليل التشغيل العملي (من الصفر لحد ترجمة حقيقية)
+# 09 · Practical Running Guide (From Zero to Real Translation)
 
-[← الـ GUI](07-GUI.md) · [دليل القراءة](00-GUIDE.md) · [الرئيسية](../README.md)
+[← GUI](07-GUI.md) · [Reading Guide](00-GUIDE.md) · [Home](../README.md)
 
-## ١ · التثبيت
+## 1 · Installation
 
 ```bash
 python3 -m venv .venv
@@ -10,119 +10,121 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-اللي بيتثبّت: `torch`, `numpy`, `sentencepiece`, `sacrebleu`, `mambapy` (لـ M1),
-`einops` + `tqdm` + `matplotlib` (لـ M3 والرسومات).
+Installs: `torch`, `numpy`, `sentencepiece`, `sacrebleu`, `mambapy` (for M1),
+`einops` + `tqdm` + `matplotlib` (for M3 and plots).
 
-> **GPU:** M1 وM2 وM3 بيجبروا على CUDA (`raise RuntimeError` لو مفيش GPU).
-> T0 بيشتغل على CPU أو GPU. لو عندك GPU تأكد إن نسخة `torch` المثبّتة بتدعم CUDA.
+> **GPU:** M1, M2, and M3 require CUDA (`raise RuntimeError` without it).
+> T0 runs on CPU or GPU. Make sure your `torch` build supports CUDA if you have an NVIDIA card.
 
 ---
 
-## ٢ · ترتيب التشغيل (مهم جداً)
+## 2 · Execution Order (Important)
 
 ```text
-1) T0  ← يخلّق shared_outputs/ (الداتا + الـ tokenizer المشترك)
+1) T0  ← creates shared_outputs/ (data splits + shared tokenizer)
    │
-   ├── 2) M1   (يقرأ shared_outputs فقط)
-   ├── 3) M2   (يقرأ shared_outputs فقط)
-   └── 4) M3   (يقرأ shared_outputs + ينزّل mamba3.py)
+   ├── 2) M1   (reads shared_outputs only)
+   ├── 3) M2   (reads shared_outputs only)
+   └── 4) M3   (reads shared_outputs + downloads mamba3.py)
 ```
 
-### الخطوة ١: T0 (إلزامية أولاً)
+### Step 1: T0 (mandatory first)
 
 ```bash
 python3 codes/Machine_translation_gpu_full_run.py
 ```
 
-الناتج:
-- `shared_outputs/shared.model` (الـ tokenizer المشترك)
-- `shared_outputs/{train,validation,test}.tsv` و`*_ids.jsonl`
+Outputs:
+- `shared_outputs/shared.model` (shared tokenizer)
+- `shared_outputs/{train,validation,test}.tsv` and `*_ids.jsonl`
 - `t0_outputs/t0_seed1.pt`, `t0_seed2.pt`, `t0_results.json`
 
-> **لو هتجرّب بسرعة:** `SMOKE=1 python3 codes/Machine_translation_gpu_full_run.py`
-> بس **ما تستخدمش الـ shared_outputs الناتجة عن Smoke في المقارنة النهائية** لأن `vocab_size` هيبقى ٨٠٠ بدل ٤٠٠٠.
+> **For a quick check:** `SMOKE=1 python3 codes/Machine_translation_gpu_full_run.py`
+> but **do not use Smoke-generated `shared_outputs/` for final comparisons** because
+> `vocab_size` becomes 800 instead of 4,000.
 
-### الخطوة ٢: M1
+### Step 2: M1
 
 ```bash
 python3 codes/M1_BiMamba1_NMT_with_eval_GPU_run.py
 ```
-الناتج في `m1_outputs/`: `m1_seed1.pt`, `m1_seed2.pt`, `m1_eval_results.json`, `m1_plots.png`, `m1_metric_bars.png`.
+Outputs in `m1_outputs/`: `m1_seed1.pt`, `m1_seed2.pt`, `m1_eval_results.json`,
+`m1_plots.png`, `m1_metric_bars.png`.
 
-### الخطوة ٣: M2
+### Step 3: M2
 
 ```bash
 python3 codes/M2_BiMamba2_NMT_with_eval.py
 ```
-الناتج في `m2_outputs/`: نفس نمط M1.
+Outputs in `m2_outputs/`: same pattern as M1.
 
-### الخطوة ٤: M3
+### Step 4: M3
 
 ```bash
 python3 codes/M3_BiMamba3_NMT_with_eval.py
 ```
-- بينزّل `mamba3_cpu/mamba3.py` من `BarryWangQwQ/Mamba-3` (فرع `main`) تلقائياً.
-- الناتج في `m3_cpu_outputs/`: `best_mamba3_nmt.pt`, `m3_eval_results.json`, `m3_plots.png`.
-- ⚠️ احفظ نسخة من `mamba3_cpu/mamba3.py` عشان تضمن تكرار النتائج لو الملف اتغيّر على GitHub.
+- Downloads `mamba3_cpu/mamba3.py` from `BarryWangQwQ/Mamba-3` (branch `main`) automatically.
+- Outputs in `m3_cpu_outputs/`: `best_mamba3_nmt.pt`, `m3_eval_results.json`, `m3_plots.png`.
+- ⚠️ Keep a snapshot of `mamba3_cpu/mamba3.py` so results stay reproducible if the upstream file changes.
 
 ---
 
-## ٣ · متغيرات بيئية مفيدة لـ M1 / M2 / M3
+## 3 · Useful Environment Variables (M1 / M2 / M3)
 
-| المتغير | المعنى | مثال |
+| Variable | Meaning | Example |
 |---|---|---|
-| `SMOKE=1` | تشغيل سريع بحجم صغير للتحقق من سلامة الكود | `SMOKE=1 python3 codes/M2_...py` |
-| `CFG_OVERRIDE` | تعديل أي مفتاح في `CFG` كـ JSON بدون تعديل الملف | `CFG_OVERRIDE='{"dropout":0.2}' python3 codes/M1_...py` |
-| `SUBSET` | تقليص عدد الجمل (يأخذ أول N بعد التقسيم) | `SUBSET=5000 python3 codes/M1_...py` |
-| `N_TEST_EVAL` | تقييم على أول N جملة من test بس | `N_TEST_EVAL=200 python3 codes/M2_...py` |
+| `SMOKE=1` | tiny fast run to check the pipeline | `SMOKE=1 python3 codes/M2_...py` |
+| `CFG_OVERRIDE` | override any `CFG` key as JSON without editing the file | `CFG_OVERRIDE='{"dropout":0.2}' python3 codes/M1_...py` |
+| `SUBSET` | limit the number of sentences (first N after splitting) | `SUBSET=5000 python3 codes/M1_...py` |
+| `N_TEST_EVAL` | evaluate on the first N test sentences only | `N_TEST_EVAL=200 python3 codes/M2_...py` |
 
-> تذكير: في M1/M2، `SUBSET` و`N_TEST_EVAL` بيتقرؤوا تاني بعد تعريف `CFG` (شوف ملاحظات التقارير)،
-> فمرّرهم دايماً كمتغيرات بيئية.
+> Reminder: in M1/M2, `SUBSET` and `N_TEST_EVAL` are read a second time after `CFG` is defined
+> (see the Critical Notes in their reports), so always pass them as environment variables.
 
 ---
 
-## ٤ · تشغيل الـ GUI مع الأوزان الحقيقية
+## 4 · Running the GUI with Real Weights
 
-بعد ما تدرّب (أو تجيب checkpoints جاهزة):
+After training (or obtaining checkpoints):
 
 ```bash
 mkdir -p checkpoints
-cp t0_outputs/t0_seed1.pt      checkpoints/
-cp m1_outputs/m1_seed1.pt      checkpoints/
-cp m2_outputs/m2_seed1.pt      checkpoints/
-cp m3_cpu_outputs/best_mamba3_nmt.pt checkpoints/
-# لـ M3 كمان: تأكد إن mamba3_cpu/mamba3.py موجود
+cp t0_outputs/t0_seed1.pt             checkpoints/
+cp m1_outputs/m1_seed1.pt             checkpoints/
+cp m2_outputs/m2_seed1.pt             checkpoints/
+cp m3_cpu_outputs/best_mamba3_nmt.pt  checkpoints/
+# for M3 also ensure mamba3_cpu/mamba3.py exists
 python3 gui/server.py
 ```
 
-تقدر تغيّر مكان الأوزان بـ:
+Override directories with:
 ```bash
 GUI_CHECKPOINT_DIR=/path/to/weights GUI_SHARED_DIR=/path/to/shared_outputs python3 gui/server.py
 ```
 
-افتح `http://localhost:8000` → البطاقات اللي ليها وزن هتظهر بـ 🟢 «وزن محمّل»،
-والباقي يفضل 🟠 «معاينة (بدون checkpoint)» بوضوح.
+Open `http://localhost:8000` — models with valid weights show a 🟢 "weights loaded" badge,
+while others remain clearly labelled 🟠 "Demo (no checkpoint)".
 
 ---
 
-## ٥ · استكشاف الأخطاء الشائعة
+## 5 · Troubleshooting
 
-| الرسالة / العَرَض | السبب | الحل |
+| Symptom / Message | Cause | Fix |
 |---|---|---|
-| `FileNotFoundError: Run Machine_translation.ipynb first` | `shared_outputs/` غير موجود | شغّل T0 أولاً بالوضع العادي |
-| `This notebook kernel cannot access CUDA` | مفيش GPU / CUDA | شغّل على جهاز فيه NVIDIA + `torch` CUDA، أو استخدم T0 على CPU |
-| vocab طلع ٨٠٠ بدل ٤٠٠٠ | T0 اشتغل بـ `SMOKE=1` | احذف `shared_outputs/` وأعد تشغيل T0 بدون Smoke |
-| `ModuleNotFoundError: mambapy` | ناقص حزمة M1 | `pip install mambapy` |
-| `ModuleNotFoundError: einops` / `tqdm` | ناقص حزم M3 | `pip install einops tqdm` |
-| الـ GUI بيقول «وضع تجريبي» رغم وجود checkpoint | اسم الملف مش مطابق أو مسار غلط | راجع الجدول في [docs/07-GUI.md](07-GUI.md#🟢-الترجمة-الحقيقية-live) و`GUI_CHECKPOINT_DIR` |
-| `mamba3.py` فشل في M3 | تنزيل GitHub أو اعتماد ناقص | احط نسخة محلية في `mamba3_cpu/` وثبّت `einops` |
-| الـ sanity check فشل (`assert d1 < 1e-4` / `d2 < 1e-3`) | تعديل في منطق الـ reversal أو الـ `step()` | راجع `make_rev_idx` / `reverse_padded` / `step()` قبل أي تدريب |
+| `FileNotFoundError: Run Machine_translation.ipynb first` | `shared_outputs/` missing | Run T0 first in normal mode |
+| `This notebook kernel cannot access CUDA` | no GPU / CUDA toolkit | Run on a CUDA-capable machine with a CUDA `torch` build, or use T0 on CPU |
+| vocab is 800 instead of 4,000 | T0 ran with `SMOKE=1` | Delete `shared_outputs/` and rerun T0 without Smoke |
+| `ModuleNotFoundError: mambapy` | M1 dependency missing | `pip install mambapy` |
+| `ModuleNotFoundError: einops` / `tqdm` | M3 dependencies missing | `pip install einops tqdm` |
+| GUI stays in "Demo" despite having checkpoints | wrong filename or path | Check the filename table in [docs/07-GUI.md](07-GUI.md#🟢-real-inference-live-mode) and `GUI_CHECKPOINT_DIR` |
+| `mamba3.py` fails in M3 | GitHub download or missing dependency | Place a local copy in `mamba3_cpu/` and install `einops` |
+| Sanity check fails (`assert d1 < 1e-4` / `d2 < 1e-3`) | changed reversal or `step()` logic | Inspect `make_rev_idx` / `reverse_padded` / `step()` before any training |
 
 ---
 
-## ٦ · إعادة توليد الرسومات
+## 6 · Regenerating the Diagrams
 
-كل الرسومات (SVG) في `assets/` متولّدة من سكربت واحد بدون أي مكتبات:
+All SVGs in `assets/` are produced by one zero-dependency script:
 
 ```bash
 python3 assets/generate_assets.py
@@ -130,4 +132,4 @@ python3 assets/generate_assets.py
 
 ---
 
-**[← الـ GUI](07-GUI.md)** · **[الرئيسية](../README.md)**
+**[← GUI](07-GUI.md)** · **[Home](../README.md)**
